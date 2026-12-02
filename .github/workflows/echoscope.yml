@@ -38,6 +38,10 @@ jobs:
       - name: Release build (R8, unsigned)
         run: ./gradlew --no-daemon assembleRelease
 
+      # Installable test build (signed with the debug key) – the unsigned release APK cannot be installed.
+      - name: Debug build (installable)
+        run: ./gradlew --no-daemon assembleDebug
+
       # Licence gate for a future commercial build. Today it is expected to report restricted media,
       # so it is informational only (see FUTURE_COMMERCIAL_MIGRATION.md).
       - name: Commercial media gate (report only)
@@ -61,4 +65,5 @@ jobs:
           name: echoscope-apks
           path: |
             app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
