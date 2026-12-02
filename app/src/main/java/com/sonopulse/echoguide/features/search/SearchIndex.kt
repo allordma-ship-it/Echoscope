@@ -74,7 +74,10 @@ fun normalizeForSearch(input: String): String {
 
 /** Terms that find a calculator besides its name (all languages; abbreviations as used clinically). */
 private val calculatorKeywords = mapOf(
-    EchoCalculator.ZSCORE to "z score pediatric children paediatric kinder pädiatrie أطفال بسا bsa",
+    EchoCalculator.ZSCORE to "z score pediatric children paediatric kinder pädiatrie أطفال بسا bsa kawasaki coronary koronar lmca lad rca aorta arch bogen isthmus كاواساكي الشرايين التاجيه قوس الابهر",
+    EchoCalculator.LVEF to "ejection fraction ef simpson biplane auswurffraktion sv co ci stroke volume cardiac output herzzeitvolumen herzindex الكسر القذفي النتاج القلبي المؤشر القلبي",
+    EchoCalculator.LV_MASS to "lv mass lvmi rwt relative wall thickness hypertrophy remodeling devereux geometry masse hypertrophie wanddicke geometrie كتله البطين الايسر ضخامه سماكه الجدار",
+    EchoCalculator.PISA to "pisa eroa regurgitant volume rvol mitral regurgitation tricuspid regurgitation mr tr insuffizienz mitralinsuffizienz trikuspidalinsuffizienz قلس تاجي ثلاثي الشرف",
     EchoCalculator.AVA to "continuity aortic stenosis kontinuitätsgleichung aortenstenose lvot vti تضيق الصمام الابهري معادله الاستمراريه",
     EchoCalculator.RVSP to "spap rvsp pulmonary hypertension pulmonale hypertonie tr ivc ارتفاع ضغط الشريان الرئوي",
     EchoCalculator.DIASTOLE to "diastolic function e/a e/e' lavi diastolische funktion الوظيفه الانبساطيه",

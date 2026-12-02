@@ -3,6 +3,7 @@ package com.sonopulse.echoguide
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +33,9 @@ fun EchoNumberField(
     label: String,
     isError: Boolean,
     imeAction: ImeAction = ImeAction.Next,
-    modifier: Modifier = Modifier.fillMaxWidth()
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    /** Unit shown after the number ("cm/s"), so the label stays short enough not to be cut off. */
+    unit: String? = null
 ) {
     OutlinedTextField(
         value = value,
@@ -40,6 +43,7 @@ fun EchoNumberField(
         label = { Text(label, maxLines = 1) },
         singleLine = true,
         isError = isError,
+        suffix = unit?.let { u -> { Text(ltr(u), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         modifier = modifier.padding(vertical = 3.dp)
     )

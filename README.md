@@ -11,8 +11,12 @@ Arabic (RTL). Package `com.sonopulse.echoguide`, minSdk 26, targetSdk 35.
 - **Valve assessment** for the aortic, mitral, tricuspid and pulmonary valve: grading criteria,
   an interactive measurement guide (Vmax, VTI, PHT, E/A, TAPSE, PISA, VC) and spectral traces.
 - **Pathology gallery** with real loops and stills of common findings.
-- **Clinical calculators**: AVA (continuity equation), sPAP / RVSP, diastolic function
-  (ASE/EACVI 2016 algorithms A and B), MVA by PHT, Z-scores.
+- **Clinical calculators**: LVEF by biplane Simpson with SV / CO / CI, LV mass / LVMI / RWT
+  (Devereux, ASE/EACVI 2015 geometry), AVA (continuity equation), PISA EROA / regurgitant volume
+  for MR and TR (ASE 2017), sPAP / RVSP, diastolic function (ASE/EACVI 2016 algorithms A and B),
+  MVA by PHT, and pediatric Z-scores from the PHN Normal Echocardiogram Database (Lopez et al.,
+  Circ Cardiovasc Imaging 2017) incl. coronary arteries with the AHA 2017 Kawasaki classification.
+- **Global offline search** across views, steps, normal values, valves, pathology and calculators.
 - **Reference values** and guideline sources; light / dark theme; works fully offline.
 
 ## Build and test

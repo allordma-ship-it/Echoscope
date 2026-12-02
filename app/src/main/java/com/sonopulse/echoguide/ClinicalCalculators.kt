@@ -181,7 +181,10 @@ object EchoCalc {
 /** Calculator tabs; the step chips in the cockpit open the matching one. */
 enum class EchoCalculator(@StringRes val labelRes: Int) {
     ZSCORE(R.string.calc_tab_zscore),
+    LVEF(R.string.calc_tab_lvef),
+    LV_MASS(R.string.calc_tab_lvmass),
     AVA(R.string.calc_tab_ava),
+    PISA(R.string.calc_tab_pisa),
     RVSP(R.string.calc_tab_rvsp),
     DIASTOLE(R.string.calc_tab_diastole),
     MVA(R.string.calc_tab_mva);
@@ -191,6 +194,9 @@ enum class EchoCalculator(@StringRes val labelRes: Int) {
 fun calculatorForStep(step: GuideStep?): EchoCalculator? {
     val labels = step?.overlays.orEmpty().map { it.label }
     return when {
+        // PLAX end-diastolic IVSd / LVIDd / LVPWd (not "LVIDd (FS)" of the PSAX fractional shortening step).
+        labels.any { it == "IVSd" || it == "LVIDd" || it == "LVPWd" } -> EchoCalculator.LV_MASS
+        labels.any { it.startsWith("LV length") } -> EchoCalculator.LVEF
         labels.any { it.contains("LVOT") || it.contains("CW · AV") } -> EchoCalculator.AVA
         labels.any { it.contains("TR") || it.contains("IVC") } -> EchoCalculator.RVSP
         labels.any { it.contains("E/A") || it.startsWith("e'") } -> EchoCalculator.DIASTOLE
@@ -199,12 +205,12 @@ fun calculatorForStep(step: GuideStep?): EchoCalculator? {
 }
 
 
-private fun Double.f(decimals: Int): String = String.format(Locale.US, "%.${decimals}f", this)
+internal fun Double.f(decimals: Int): String = String.format(Locale.US, "%.${decimals}f", this)
 
-private fun String.num(): Double? = normalizeNumberInput(this).trim().toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }
+internal fun String.num(): Double? = normalizeNumberInput(this).trim().toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }
 
 @Composable
-private fun severityColor(s: Severity): Color = when (s) {
+internal fun severityColor(s: Severity): Color = when (s) {
     Severity.NORMAL -> EchoNormal
     Severity.MILD -> EchoPrimary
     Severity.MODERATE -> EchoCaution
@@ -259,6 +265,9 @@ fun CalculatorBody(calculator: EchoCalculator, language: AppLanguage, modifier: 
             EchoCalculator.RVSP -> RvspCalculator(language)
             EchoCalculator.DIASTOLE -> DiastoleCalculator(language)
             EchoCalculator.MVA -> MvaCalculator(language)
+            EchoCalculator.LVEF -> LvefCalculator(language)
+            EchoCalculator.LV_MASS -> LvMassCalculator(language)
+            EchoCalculator.PISA -> PisaCalculator(language)
             EchoCalculator.ZSCORE -> ZScoreCalculatorScreen()
         }
         Text(
@@ -365,17 +374,17 @@ private fun DiastoleCalculator(language: AppLanguage) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(e, { e = it }, "E (cm/s)", e.isNotBlank() && e.num() == null, modifier = Modifier.weight(1f))
-            EchoNumberField(a, { a = it }, "A (cm/s)", a.isNotBlank() && a.num() == null, modifier = Modifier.weight(1f))
+            EchoNumberField(e, { e = it }, "E", e.isNotBlank() && e.num() == null, modifier = Modifier.weight(1f), unit = "cm/s")
+            EchoNumberField(a, { a = it }, "A", a.isNotBlank() && a.num() == null, modifier = Modifier.weight(1f), unit = "cm/s")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(sept, { sept = it }, "e' septal (cm/s)", sept.isNotBlank() && sept.num() == null, modifier = Modifier.weight(1f))
-            EchoNumberField(lat, { lat = it }, "e' lateral (cm/s)", lat.isNotBlank() && lat.num() == null, modifier = Modifier.weight(1f))
+            EchoNumberField(sept, { sept = it }, "e' septal", sept.isNotBlank() && sept.num() == null, modifier = Modifier.weight(1f), unit = "cm/s")
+            EchoNumberField(lat, { lat = it }, "e' lateral", lat.isNotBlank() && lat.num() == null, modifier = Modifier.weight(1f), unit = "cm/s")
         }
         Text(stringResource(R.string.calc_optional), style = MaterialTheme.typography.labelMedium, color = EchoMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(tr, { tr = it }, "TR Vmax (m/s)", tr.isNotBlank() && tr.num() == null, modifier = Modifier.weight(1f))
-            EchoNumberField(lavi, { lavi = it }, "LAVI (ml/m²)", lavi.isNotBlank() && lavi.num() == null, ImeAction.Done, Modifier.weight(1f))
+            EchoNumberField(tr, { tr = it }, "TR Vmax", tr.isNotBlank() && tr.num() == null, modifier = Modifier.weight(1f), unit = "m/s")
+            EchoNumberField(lavi, { lavi = it }, "LAVI", lavi.isNotBlank() && lavi.num() == null, ImeAction.Done, Modifier.weight(1f), unit = "ml/m²")
         }
     }
     val ev = e.num()
@@ -442,7 +451,7 @@ private fun MvaCalculator(language: AppLanguage) {
 }
 
 @Composable
-private fun CalcTitle(title: String, language: AppLanguage, formula: String) {
+internal fun CalcTitle(title: String, language: AppLanguage, formula: String) {
     Column {
         Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = EchoText)
         Text(ltr(formula), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = EchoSky)
@@ -450,7 +459,7 @@ private fun CalcTitle(title: String, language: AppLanguage, formula: String) {
 }
 
 @Composable
-private fun Row2(label: String, value: String) {
+internal fun Row2(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = EchoMuted, modifier = Modifier.weight(1f))
@@ -459,12 +468,12 @@ private fun Row2(label: String, value: String) {
 }
 
 @Composable
-private fun Hint(text: String, language: AppLanguage) {
+internal fun Hint(text: String, language: AppLanguage) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = EchoMuted, modifier = Modifier.padding(top = 4.dp))
 }
 
 @Composable
-private fun BigResult(label: String, value: String, severity: Severity, text: String, language: AppLanguage) {
+internal fun BigResult(label: String, value: String, severity: Severity, text: String, language: AppLanguage) {
     val color = severityColor(severity)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {

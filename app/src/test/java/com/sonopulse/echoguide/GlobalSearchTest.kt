@@ -66,6 +66,18 @@ class GlobalSearchTest {
     }
 
     @Test
+    fun findsThePhase3Calculators() {
+        fun calc(q: String) = search(q).filter { it.category == SearchCategory.CALCULATOR }.map { it.target }
+        assertTrue(SearchTarget.Calculator(EchoCalculator.LVEF) in calc("simpson"))
+        assertTrue(SearchTarget.Calculator(EchoCalculator.LVEF) in calc("Herzzeitvolumen"))
+        assertTrue(SearchTarget.Calculator(EchoCalculator.LV_MASS) in calc("hypertrophy"))
+        assertTrue(SearchTarget.Calculator(EchoCalculator.LV_MASS) in calc("ضخامة"))
+        assertTrue(SearchTarget.Calculator(EchoCalculator.PISA) in calc("EROA"))
+        assertTrue(SearchTarget.Calculator(EchoCalculator.PISA) in calc("Mitralinsuffizienz"))
+        assertTrue(SearchTarget.Calculator(EchoCalculator.ZSCORE) in calc("kawasaki"))
+    }
+
+    @Test
     fun allWordsMustMatch() {
         assertTrue(search("").isEmpty())
         assertTrue(search("aortic xyzzy").isEmpty())

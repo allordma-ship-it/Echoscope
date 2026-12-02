@@ -51,35 +51,75 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.exp
-import kotlin.math.ln
 import kotlin.math.pow
 
 /**
- * Allometric reference model for one cardiac structure.
+ * Pediatric reference model of the Pediatric Heart Network Normal Echocardiogram Database:
+ * Lopez L, Colan SD, Stylianou M, et al. Relationship of echocardiographic Z scores adjusted for
+ * body surface area to age, sex, race, and ethnicity. Circ Cardiovasc Imaging 2017;10:e006979,
+ * Table 2 (healthy non-obese children ≤ 18 years, BSA by Haycock).
  *
- * Predicted mean (mm) = [a] · BSA^[b]; the measurement is assumed log-normally distributed,
- * so Z = (ln(measured) − ln(predicted)) / [sdLn].
+ * Z = (X / BSA^[alpha] − [mean]) / [sd], with X in the paper's unit ([unitIsCm]: cm, otherwise mm;
+ * the app always takes millimetres). The indexed value X / BSA^α is normally distributed, so the
+ * predicted mean is [mean]·BSA^α and Z ± 2 is ([mean] ± 2·[sd])·BSA^α.
  */
 enum class CardiacStructure(
     @StringRes val labelRes: Int,
-    val a: Double,
-    val b: Double,
-    val sdLn: Double
+    val alpha: Double,
+    val mean: Double,
+    val sd: Double,
+    val unitIsCm: Boolean = true,
+    val group: StructureGroup
 ) {
-    AORTIC_ANNULUS(R.string.zs_aortic_annulus, a = 14.8, b = 0.50, sdLn = 0.085),
-    AORTIC_SINUSES(R.string.zs_aortic_sinuses, a = 21.2, b = 0.50, sdLn = 0.085),
-    LVIDD(R.string.zs_lvidd, a = 39.5, b = 0.35, sdLn = 0.075),
-    IVSD(R.string.zs_ivsd, a = 6.9, b = 0.35, sdLn = 0.14),
-    MAIN_PA(R.string.zs_main_pa, a = 17.5, b = 0.50, sdLn = 0.10);
+    MITRAL_AP(R.string.zs_mv_ap, 0.50, 2.31, 0.24, group = StructureGroup.VALVE),
+    MITRAL_LAT(R.string.zs_mv_lat, 0.50, 2.23, 0.22, group = StructureGroup.VALVE),
+    TRICUSPID_AP(R.string.zs_tv_ap, 0.50, 2.36, 0.28, group = StructureGroup.VALVE),
+    TRICUSPID_LAT(R.string.zs_tv_lat, 0.50, 2.36, 0.29, group = StructureGroup.VALVE),
+    AORTIC_ANNULUS(R.string.zs_aortic_annulus, 0.50, 1.48, 0.14, group = StructureGroup.VALVE),
+    PULMONARY_ANNULUS_SAX(R.string.zs_pv_sax, 0.50, 1.91, 0.24, group = StructureGroup.VALVE),
+    PULMONARY_ANNULUS_LAX(R.string.zs_pv_lax, 0.50, 2.01, 0.28, group = StructureGroup.VALVE),
+    AORTIC_SINUSES(R.string.zs_aortic_sinuses, 0.50, 2.06, 0.18, group = StructureGroup.AORTA),
+    SINOTUBULAR_JUNCTION(R.string.zs_stj, 0.50, 1.69, 0.16, group = StructureGroup.AORTA),
+    ASCENDING_AORTA(R.string.zs_aao, 0.50, 1.79, 0.18, group = StructureGroup.AORTA),
+    ARCH_PROXIMAL(R.string.zs_arch_prox, 0.50, 1.53, 0.23, group = StructureGroup.AORTA),
+    ARCH_DISTAL(R.string.zs_arch_dist, 0.50, 1.36, 0.19, group = StructureGroup.AORTA),
+    ISTHMUS(R.string.zs_isthmus, 0.50, 1.25, 0.18, group = StructureGroup.AORTA),
+    LMCA(R.string.zs_lmca, 0.45, 2.95, 0.57, unitIsCm = false, group = StructureGroup.CORONARY),
+    LAD(R.string.zs_lad, 0.45, 1.90, 0.34, unitIsCm = false, group = StructureGroup.CORONARY),
+    RCA(R.string.zs_rca, 0.45, 2.32, 0.55, unitIsCm = false, group = StructureGroup.CORONARY),
+    MAIN_PA(R.string.zs_main_pa, 0.50, 1.82, 0.24, group = StructureGroup.PULMONARY),
+    RIGHT_PA(R.string.zs_rpa, 0.50, 1.07, 0.18, group = StructureGroup.PULMONARY),
+    LEFT_PA(R.string.zs_lpa, 0.50, 1.10, 0.18, group = StructureGroup.PULMONARY),
+    LVIDD(R.string.zs_lvidd, 0.45, 3.89, 0.33, group = StructureGroup.LV),
+    IVSD(R.string.zs_ivsd, 0.40, 0.58, 0.09, group = StructureGroup.LV),
+    LVPWD(R.string.zs_lvpwd, 0.40, 0.57, 0.09, group = StructureGroup.LV);
 
-    fun predictedMeanMm(bsa: Double): Double = a * bsa.pow(b)
+    private val mmPerUnit: Double get() = if (unitIsCm) 10.0 else 1.0
+
+    val isCoronary: Boolean get() = group == StructureGroup.CORONARY
+
+    fun predictedMeanMm(bsa: Double): Double = mean * bsa.pow(alpha) * mmPerUnit
 
     fun zScore(measuredMm: Double, bsa: Double): Double =
-        (ln(measuredMm) - ln(predictedMeanMm(bsa))) / sdLn
+        (measuredMm / mmPerUnit / bsa.pow(alpha) - mean) / sd
 
     /** Value (mm) that corresponds to the given Z-score at this BSA. */
-    fun valueAtZ(z: Double, bsa: Double): Double = predictedMeanMm(bsa) * exp(z * sdLn)
+    fun valueAtZ(z: Double, bsa: Double): Double = (mean + z * sd) * bsa.pow(alpha) * mmPerUnit
+}
+
+enum class StructureGroup { VALVE, AORTA, CORONARY, PULMONARY, LV }
+
+/** Coronary artery classification in Kawasaki disease by Z-score (AHA scientific statement 2017, McCrindle et al.). */
+enum class KawasakiClass { NO_INVOLVEMENT, DILATION, SMALL_ANEURYSM, MEDIUM_ANEURYSM, LARGE_ANEURYSM }
+
+object KawasakiCriteria {
+    fun classify(z: Double, diameterMm: Double): KawasakiClass = when {
+        z >= 10.0 || (z >= 2.5 && diameterMm >= 8.0) -> KawasakiClass.LARGE_ANEURYSM
+        z >= 5.0 -> KawasakiClass.MEDIUM_ANEURYSM
+        z >= 2.5 -> KawasakiClass.SMALL_ANEURYSM
+        z >= 2.0 -> KawasakiClass.DILATION
+        else -> KawasakiClass.NO_INVOLVEMENT
+    }
 }
 
 enum class ZInterpretation { NORMAL, BORDERLINE, SIGNIFICANT }
@@ -340,6 +380,40 @@ private fun ResultCard(structure: CardiacStructure, bsa: Double?, measured: Doub
                     )
                 }
             }
+        }
+        if (structure.isCoronary) {
+            val kd = KawasakiCriteria.classify(z, measured)
+            val kdColor = when (kd) {
+                KawasakiClass.NO_INVOLVEMENT -> ZTeal
+                KawasakiClass.DILATION -> ZAmber
+                else -> ZRed
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.zs_kawasaki_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(
+                    when (kd) {
+                        KawasakiClass.NO_INVOLVEMENT -> R.string.zs_kd_none
+                        KawasakiClass.DILATION -> R.string.zs_kd_dilation
+                        KawasakiClass.SMALL_ANEURYSM -> R.string.zs_kd_small
+                        KawasakiClass.MEDIUM_ANEURYSM -> R.string.zs_kd_medium
+                        KawasakiClass.LARGE_ANEURYSM -> R.string.zs_kd_large
+                    }
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = kdColor,
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .fillMaxWidth()
+                    .background(kdColor.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                    .border(1.dp, kdColor.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            )
         }
         Spacer(Modifier.height(8.dp))
         Text(

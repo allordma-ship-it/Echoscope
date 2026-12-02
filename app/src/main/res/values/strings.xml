@@ -39,13 +39,13 @@
     <string name="zscore_borderline">Borderline (2.0 &lt; |Z| ≤ 2.5)</string>
     <string name="zscore_significant">Significant (|Z| &gt; 2.5)</string>
     <string name="zscore_reset">Reset</string>
-    <string name="zscore_disclaimer">Educational allometric model (mean = a·BSA^b, log-normal SD). Always confirm against your institutional pediatric nomogram before clinical decisions.</string>
+    <string name="zscore_disclaimer">PHN Normal Echocardiogram Database (Lopez L et al., Circ Cardiovasc Imaging 2017;10:e006979): Z = (X / BSA^α − mean) / SD, BSA by Haycock, healthy non-obese children ≤ 18 years. Measure in the view given. Confirm with your institutional nomogram before clinical decisions.</string>
     <string name="zscore_hint">Enter weight, height and a measured value to calculate.</string>
-    <string name="zs_aortic_annulus">Aortic Valve Annulus</string>
-    <string name="zs_aortic_sinuses">Aortic Sinuses of Valsalva</string>
-    <string name="zs_lvidd">LVIDd</string>
-    <string name="zs_ivsd">IVSd</string>
-    <string name="zs_main_pa">Main Pulmonary Artery</string>
+    <string name="zs_aortic_annulus">Aortic valve annulus (PLAX)</string>
+    <string name="zs_aortic_sinuses">Aortic root – sinuses of Valsalva (PLAX)</string>
+    <string name="zs_lvidd">LV end-diastolic diameter (PSAX)</string>
+    <string name="zs_ivsd">Septal thickness, end-diastole (PSAX)</string>
+    <string name="zs_main_pa">Main pulmonary artery (PSAX)</string>
     <string name="checklist_progress">Checklist: %1$d / %2$d</string>
     <string name="nav_guided">Guided Exam</string>
     <string name="guided_protocol_list">Protocol</string>
@@ -240,4 +240,71 @@
     <string name="search_cat_pathology">Pathology</string>
     <string name="search_cat_calculator">Calculator</string>
     <string name="ecg_scrub_hint">ECG: drag to scrub the loop frame by frame, tap to jump</string>
+    <string name="calc_tab_lvef">LVEF (Simpson)</string>
+    <string name="calc_tab_lvmass">LV mass / RWT</string>
+    <string name="calc_tab_pisa">PISA (EROA)</string>
+    <string name="calc_sex_male">Male</string>
+    <string name="calc_sex_female">Female</string>
+    <string name="calc_weight">Weight</string>
+    <string name="calc_height">Height</string>
+    <string name="calc_heart_rate">Heart rate</string>
+    <string name="calc_lvef_title">LVEF – biplane Simpson (method of discs)</string>
+    <string name="calc_lvef_optional">Optional – for CO, CI and indexed volumes</string>
+    <string name="calc_lvef_hint">Enter the biplane end-diastolic and end-systolic volumes (A4C + A2C, method of discs). ESV must be smaller than EDV.</string>
+    <string name="calc_cardiac_output">Cardiac output (CO)</string>
+    <string name="calc_cardiac_index">Cardiac index (CI)</string>
+    <string name="calc_bsa_mosteller">BSA (Mosteller)</string>
+    <string name="calc_lvef_normal" formatted="false">Normal LVEF (≥ 52 % men, ≥ 54 % women; ASE/EACVI 2015)</string>
+    <string name="calc_lvef_below_normal" formatted="false">≥ 50 % but below the sex-specific normal limit – borderline</string>
+    <string name="calc_lvef_mildly_reduced" formatted="false">Mildly reduced LVEF 41–49 % (HFmrEF range, ESC 2021)</string>
+    <string name="calc_lvef_reduced" formatted="false">Reduced LVEF ≤ 40 % (HFrEF range, ESC 2021)</string>
+    <string name="calc_lvef_reference">Normal (ASE/EACVI 2015): EDVi ≤ 74 ml/m² men, ≤ 61 ml/m² women · ESVi ≤ 31 / ≤ 24 ml/m² · CI 2.5–4.0 l/min/m².</string>
+    <string name="calc_lvmass_title">LV mass &amp; relative wall thickness (linear, Devereux)</string>
+    <string name="calc_lvmass_hint">Measure IVSd, LVIDd and LVPWd in PLAX at end-diastole (cm) and enter weight and height for the LV mass index.</string>
+    <string name="calc_lv_mass">LV mass</string>
+    <string name="calc_geometry">LV geometry (LVMI)</string>
+    <string name="calc_geom_normal">Normal geometry</string>
+    <string name="calc_geom_concentric_remodeling">Concentric remodeling (normal LVMI, RWT &gt; 0.42)</string>
+    <string name="calc_geom_concentric_hypertrophy">Concentric hypertrophy (LVMI ↑, RWT &gt; 0.42)</string>
+    <string name="calc_geom_eccentric_hypertrophy">Eccentric hypertrophy (LVMI ↑, RWT ≤ 0.42)</string>
+    <string name="calc_lvmass_criteria">ASE/EACVI 2015: LVMI &gt; 115 g/m² (men) or &gt; 95 g/m² (women) = increased; RWT &gt; 0.42 = concentric.</string>
+    <string name="calc_pisa_title">Regurgitation by PISA – EROA &amp; regurgitant volume</string>
+    <string name="calc_valve_mr">Mitral (MR)</string>
+    <string name="calc_valve_tr">Tricuspid (TR)</string>
+    <string name="calc_pisa_radius">PISA radius r</string>
+    <string name="calc_pisa_aliasing">Aliasing Va</string>
+    <string name="calc_pisa_vmax">Jet Vmax (CW)</string>
+    <string name="calc_pisa_vti">Jet VTI (optional)</string>
+    <string name="calc_pisa_flow">Flow rate (2πr²·Va)</string>
+    <string name="calc_rvol">Regurgitant volume (RVol)</string>
+    <string name="calc_pisa_hint">Zoom on the jet, shift the colour baseline toward it (Va ≈ 30–40 cm/s), measure r in mid-systole, then Vmax and VTI of the same jet by CW.</string>
+    <string name="calc_regurg_mild">Mild</string>
+    <string name="calc_regurg_moderate">Moderate</string>
+    <string name="calc_regurg_severe">Severe</string>
+    <string name="calc_pisa_discordant">EROA and RVol point to different grades – integrate further parameters (vena contracta, jet, pulmonary / hepatic vein flow).</string>
+    <string name="calc_pisa_mr_criteria">MR (ASE 2017): EROA &lt; 0.20 mild · 0.20–0.39 moderate (0.30–0.39 moderate–severe) · ≥ 0.40 cm² severe; RVol &lt; 30 · 30–59 · ≥ 60 ml. In secondary MR the crescent-shaped orifice makes PISA underestimate EROA.</string>
+    <string name="calc_pisa_tr_criteria">TR (ASE 2017): EROA &lt; 0.20 mild · 0.20–0.39 moderate · ≥ 0.40 cm² severe; RVol &lt; 30 · 30–44 · ≥ 45 ml.</string>
+    <string name="zs_mv_ap">Mitral annulus – AP (PLAX)</string>
+    <string name="zs_mv_lat">Mitral annulus – lateral (A4C)</string>
+    <string name="zs_tv_ap">Tricuspid annulus – AP (PLAX)</string>
+    <string name="zs_tv_lat">Tricuspid annulus – lateral (A4C)</string>
+    <string name="zs_pv_sax">Pulmonary valve annulus (PSAX)</string>
+    <string name="zs_pv_lax">Pulmonary valve annulus (PLAX)</string>
+    <string name="zs_stj">Sinotubular junction (PLAX)</string>
+    <string name="zs_aao">Ascending aorta (PLAX)</string>
+    <string name="zs_arch_prox">Transverse arch – proximal (suprasternal)</string>
+    <string name="zs_arch_dist">Transverse arch – distal (suprasternal)</string>
+    <string name="zs_isthmus">Aortic isthmus (suprasternal)</string>
+    <string name="zs_lmca">Left main coronary artery – LMCA (PSAX)</string>
+    <string name="zs_lad">Proximal LAD (PSAX)</string>
+    <string name="zs_rca">Proximal RCA (PSAX)</string>
+    <string name="zs_rpa">Right pulmonary artery (PSAX)</string>
+    <string name="zs_lpa">Left pulmonary artery (PSAX)</string>
+    <string name="zs_lvpwd">LV posterior wall, end-diastole (PSAX)</string>
+    <string name="zs_kawasaki_title">Kawasaki disease – coronary classification (AHA 2017)</string>
+    <string name="zs_kd_none">No involvement (Z &lt; 2)</string>
+    <string name="zs_kd_dilation">Dilation only (2 ≤ Z &lt; 2.5)</string>
+    <string name="zs_kd_small">Small aneurysm (2.5 ≤ Z &lt; 5)</string>
+    <string name="zs_kd_medium">Medium aneurysm (5 ≤ Z &lt; 10 and &lt; 8 mm)</string>
+    <string name="zs_kd_large">Large / giant aneurysm (Z ≥ 10 or ≥ 8 mm)</string>
 </resources>

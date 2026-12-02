@@ -349,7 +349,8 @@ private fun MeasurementGuide(
     var selectedId by rememberSaveable(valve.id) { mutableStateOf(valve.measurements.first().id) }
     val meas = valve.measurements.firstOrNull { it.id == selectedId } ?: valve.measurements.first()
     var exampleOpen by remember { mutableStateOf(false) }
-    val player = rememberEchoPlayer(suspended = covered || exampleOpen)
+    var pisaOpen by remember { mutableStateOf(false) }
+    val player = rememberEchoPlayer(suspended = covered || exampleOpen || pisaOpen)
     val loop = rememberLoopState(player, meas.loop)
     val viewTitle = protocol.allViews.firstOrNull { it.id == meas.view }?.title?.get(language).orEmpty()
 
@@ -418,9 +419,16 @@ private fun MeasurementGuide(
             Text(it.get(language), color = EchoNormal, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 2.dp))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(top = 6.dp)) {
             ViewLinkChip(viewTitle) { onOpenView(meas.view) }
             if (meas.example != null) ViewLinkChip(stringResource(R.string.step_example)) { exampleOpen = true }
+            if (meas.id.contains("pisa")) ViewLinkChip("∑ " + stringResource(R.string.calc_tab_pisa)) { pisaOpen = true }
+        }
+    }
+    if (pisaOpen) {
+        FullScreenDialog(onDismiss = { pisaOpen = false }) {
+            CalculatorBody(EchoCalculator.PISA, language, Modifier.weight(1f))
         }
     }
     if (exampleOpen && meas.example != null) {

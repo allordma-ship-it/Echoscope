@@ -1,6 +1,7 @@
 package com.sonopulse.echoguide
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ZScoreMathTest {
@@ -13,14 +14,45 @@ class ZScoreMathTest {
     }
 
     @Test
-    fun zScoreIsZeroAtPredictedMeanAndSymmetricInLogSpace() {
-        val bsa = 1.0
-        CardiacStructure.entries.forEach { s ->
-            val mean = s.predictedMeanMm(bsa)
-            assertEquals(0.0, s.zScore(mean, bsa), 1e-9)
-            assertEquals(2.0, s.zScore(s.valueAtZ(2.0, bsa), bsa), 1e-9)
-            assertEquals(-2.0, s.zScore(s.valueAtZ(-2.0, bsa), bsa), 1e-9)
+    fun lopezWorkedExampleMitralLateral() {
+        // Lopez et al. 2017: mitral (lateral) diameter 11 mm at BSA 0.3 m² → Z ≈ −1.0 (α 0.50, mean 2.23, SD 0.22)
+        assertEquals(-1.0, CardiacStructure.MITRAL_LAT.zScore(11.0, 0.3), 0.05)
+    }
+
+    @Test
+    fun phnTable2CoefficientsAreUsed() {
+        CardiacStructure.LMCA.let { assertEquals(0.45, it.alpha, 0.0); assertEquals(2.95, it.mean, 0.0); assertEquals(0.57, it.sd, 0.0) }
+        CardiacStructure.ASCENDING_AORTA.let { assertEquals(0.50, it.alpha, 0.0); assertEquals(1.79, it.mean, 0.0); assertEquals(0.18, it.sd, 0.0) }
+        CardiacStructure.ARCH_DISTAL.let { assertEquals(1.36, it.mean, 0.0); assertEquals(0.19, it.sd, 0.0) }
+        // Coronaries are in millimetres in the paper: at BSA 1 the predicted LMCA is 2.95 mm, the aortic root 20.6 mm.
+        assertEquals(2.95, CardiacStructure.LMCA.predictedMeanMm(1.0), 1e-9)
+        assertEquals(20.6, CardiacStructure.AORTIC_SINUSES.predictedMeanMm(1.0), 1e-9)
+        assertEquals(22, CardiacStructure.entries.size)
+    }
+
+    @Test
+    fun zScoreIsZeroAtPredictedMeanAndLinearInTheIndexedValue() {
+        listOf(0.25, 1.0, 1.8).forEach { bsa ->
+            CardiacStructure.entries.forEach { s ->
+                assertEquals(0.0, s.zScore(s.predictedMeanMm(bsa), bsa), 1e-9)
+                assertEquals(2.0, s.zScore(s.valueAtZ(2.0, bsa), bsa), 1e-9)
+                assertEquals(-2.0, s.zScore(s.valueAtZ(-2.0, bsa), bsa), 1e-9)
+                assertTrue(s.valueAtZ(-2.0, bsa) > 0)
+            }
         }
+    }
+
+    @Test
+    fun kawasakiCoronaryClassificationAha2017() {
+        assertEquals(KawasakiClass.NO_INVOLVEMENT, KawasakiCriteria.classify(1.9, 2.5))
+        assertEquals(KawasakiClass.DILATION, KawasakiCriteria.classify(2.0, 3.0))
+        assertEquals(KawasakiClass.SMALL_ANEURYSM, KawasakiCriteria.classify(2.5, 3.5))
+        assertEquals(KawasakiClass.MEDIUM_ANEURYSM, KawasakiCriteria.classify(7.0, 6.0))
+        assertEquals(KawasakiClass.LARGE_ANEURYSM, KawasakiCriteria.classify(7.0, 8.0))   // ≥ 8 mm
+        assertEquals(KawasakiClass.LARGE_ANEURYSM, KawasakiCriteria.classify(10.0, 6.0))  // Z ≥ 10
+        // A large LMCA at BSA 0.5: Z from the PHN model feeds the classification
+        val z = CardiacStructure.LMCA.zScore(6.0, 0.5)
+        assertEquals(KawasakiClass.MEDIUM_ANEURYSM, KawasakiCriteria.classify(z, 6.0))
     }
 
     @Test

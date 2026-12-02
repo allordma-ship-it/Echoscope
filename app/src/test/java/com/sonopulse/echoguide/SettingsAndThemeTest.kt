@@ -12,6 +12,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
@@ -246,5 +248,25 @@ class SettingsAndThemeTest {
         compose.onNodeWithText("الوظيفة الانبساطية (ASE/EACVI 2016)").assertExists()
         System.setProperty("roborazzi.test.record", "true")
         compose.onRoot().captureRoboImage("build/cockpit-screens/calc_diastole_ar.png")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h900dp-xxhdpi")
+    fun lvMassCalculatorArabicShowsTheGeometry() {
+        compose.setContent {
+            EchoScopeTheme(colors = DarkEchoColors, language = AppLanguage.AR) {
+                LocalizedRoot(AppLanguage.AR) {
+                    ClinicalCalculatorsScreen(AppLanguage.AR, Modifier.fillMaxSize(), initial = EchoCalculator.LV_MASS)
+                }
+            }
+        }
+        compose.waitForIdle()
+        val fields = compose.onAllNodes(hasSetTextAction())
+        listOf("١٫٥", "5,0", "1.4", "80", "175").forEachIndexed { i, v -> fields[i].performTextInput(v) }
+        compose.waitForIdle()
+        // 1.5 / 5.0 / 1.4 cm, 80 kg / 175 cm → LVMI ≈ 158 g/m², RWT 0.56
+        compose.onNodeWithText("ضخامة متحدة المركز", substring = true).assertExists()
+        System.setProperty("roborazzi.test.record", "true")
+        compose.onRoot().captureRoboImage("build/cockpit-screens/calc_lvmass_ar.png")
     }
 }
