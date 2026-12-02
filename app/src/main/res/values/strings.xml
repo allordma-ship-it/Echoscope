@@ -227,4 +227,17 @@
     <string name="calc_tab_rvsp">sPAP / RVSP</string>
     <string name="calc_tab_diastole">Diastology</string>
     <string name="calc_tab_mva">MVA (PHT)</string>
+    <!-- Global search -->
+    <string name="search_open">Search</string>
+    <string name="search_hint">Search views, steps, values, valves …</string>
+    <string name="search_intro">Searches views, guided steps, normal values, valves, pathology and calculators – in English, German and Arabic, offline.</string>
+    <string name="search_no_results">No results</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_cat_view">View</string>
+    <string name="search_cat_step">Step</string>
+    <string name="search_cat_reference">Normal value</string>
+    <string name="search_cat_valve">Valve</string>
+    <string name="search_cat_pathology">Pathology</string>
+    <string name="search_cat_calculator">Calculator</string>
+    <string name="ecg_scrub_hint">ECG: drag to scrub the loop frame by frame, tap to jump</string>
 </resources>

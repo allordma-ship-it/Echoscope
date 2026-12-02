@@ -26,6 +26,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -57,6 +63,9 @@ import kotlin.math.exp
 /** Medical-monitor green for the ECG trace. */
 // ECG colours follow the theme (EchoColors.ecg*): phosphor green #00E676 on dark paper,
 // emerald #00897B on light paper; ED = emerald, ES = crimson tokens (WCAG AA tones).
+
+/** Minimum position change between two seeks while scrubbing (≈ half a frame at 30 fps). */
+private const val SCRUB_STEP_MS = 16L
 
 /** Beats shown when the clip duration is not known yet. */
 private const val DEFAULT_BEATS = 2
@@ -120,6 +129,22 @@ internal fun phaseJumpTarget(positionMs: Long, durationMs: Long, timing: EcgTimi
         target = previous?.let { if (endSystole) it.esMs else it.startMs } ?: 0L
     }
     return target.coerceIn(0, if (durationMs > 0) durationMs - 1 else Long.MAX_VALUE)
+}
+
+/** Clip position (ms) under [x] on a strip [width] px wide that shows [windowMs]. */
+internal fun ecgPositionAt(x: Float, width: Float, windowMs: Long): Long =
+    if (width <= 0f) 0L else ((x / width).coerceIn(0f, 1f) * windowMs).toLong().coerceIn(0L, (windowMs - 1).coerceAtLeast(0L))
+
+/**
+ * Where a released scrub settles: on an ED (R-wave) or ES (T-wave end) marker when it is released
+ * within [snapMs] of one – then the frame gets its phase badge, like the ED / ES keys – otherwise
+ * exactly where the finger was. Returns the position and the phase (null = free frame).
+ */
+internal fun scrubSnap(positionMs: Long, beats: List<Beat>, windowMs: Long, snapMs: Long): Pair<Long, String?> {
+    val markers = beats.flatMap { listOf(it.startMs to StepPhase.ED, it.esMs to StepPhase.ES) }
+        .filter { it.first in 0 until windowMs }
+    val nearest = markers.minByOrNull { kotlin.math.abs(it.first - positionMs) } ?: return positionMs to null
+    return if (kotlin.math.abs(nearest.first - positionMs) <= snapMs) nearest else positionMs to null
 }
 
 /** Player position and duration for the ECG cursor. */
@@ -191,6 +216,9 @@ fun EcgTransportBar(
                 positionMs = clock.positionMs,
                 durationMs = clock.durationMs,
                 timing = timing,
+                scrubEnabled = enabled,
+                onScrub = { ms -> loop.scrubTo(ms) },
+                onScrubEnd = { ms, phase -> if (phase != null) loop.freezeAt(phase, ms) else loop.scrubTo(ms) },
                 modifier = Modifier
                     .weight(1f)
                     .height(42.dp)
@@ -248,14 +276,65 @@ private fun TransportPill(text: String, color: Color, selected: Boolean, enabled
     }
 }
 
-/** Lead-II trace across the whole clip with ED/ES markers and a cursor at [positionMs]. */
+/**
+ * Lead-II trace across the whole clip with ED/ES markers and a cursor at [positionMs].
+ *
+ * Like the trackball of an echo machine: dragging along the trace pauses the loop and scrubs it
+ * frame by frame through systole and diastole ([onScrub]); a tap or the end of a drag settles on
+ * that frame, snapping onto an ED / ES marker when released close to it ([onScrubEnd]).
+ */
 @Composable
-private fun EcgTrace(positionMs: Long, durationMs: Long, timing: EcgTiming, modifier: Modifier = Modifier) {
+private fun EcgTrace(
+    positionMs: Long,
+    durationMs: Long,
+    timing: EcgTiming,
+    modifier: Modifier = Modifier,
+    scrubEnabled: Boolean = false,
+    onScrub: (Long) -> Unit = {},
+    onScrubEnd: (Long, String?) -> Unit = { _, _ -> }
+) {
     val windowMs = if (durationMs > 0) durationMs else timing.beatMs.coerceAtLeast(1) * DEFAULT_BEATS
     val beats = remember(timing, windowMs) { beatsFor(timing, windowMs) }
     val textMeasurer = rememberTextMeasurer()
     val c = MaterialTheme.echoColors
-    Canvas(modifier = modifier) {
+    val scrub by rememberUpdatedState(onScrub)
+    val settle by rememberUpdatedState(onScrubEnd)
+    val snapMs = (windowMs / 60).coerceIn(15L, 60L)   // ≈ 1.5 % of the strip, at least one video frame
+    val scrubLabel = stringResource(R.string.ecg_scrub_hint)
+    val gestures = if (!scrubEnabled) Modifier else Modifier
+        .semantics { contentDescription = scrubLabel }
+        .pointerInput(windowMs, beats) {
+            detectTapGestures { offset ->
+                val (ms, phase) = scrubSnap(ecgPositionAt(offset.x, size.width.toFloat(), windowMs), beats, windowMs, snapMs)
+                settle(ms, phase)
+            }
+        }
+        .pointerInput(windowMs, beats) {
+            var lastSeek = -1L
+            var current = 0L
+            detectHorizontalDragGestures(
+                onDragStart = { offset ->
+                    current = ecgPositionAt(offset.x, size.width.toFloat(), windowMs)
+                    lastSeek = current
+                    scrub(current)
+                },
+                onHorizontalDrag = { change, _ ->
+                    change.consume()
+                    current = ecgPositionAt(change.position.x, size.width.toFloat(), windowMs)
+                    // One seek per ~half video frame keeps the decoder ahead of the finger.
+                    if (kotlin.math.abs(current - lastSeek) >= SCRUB_STEP_MS) {
+                        lastSeek = current
+                        scrub(current)
+                    }
+                },
+                onDragEnd = {
+                    val (ms, phase) = scrubSnap(current, beats, windowMs, snapMs)
+                    settle(ms, phase)
+                },
+                onDragCancel = { settle(current, null) }
+            )
+        }
+    Canvas(modifier = modifier.then(gestures)) {
         drawEcgGrid(c.ecgGridMinor, c.ecgGridMajor)
         val w = size.width
         val h = size.height

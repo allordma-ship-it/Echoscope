@@ -232,4 +232,17 @@
     <string name="calc_tab_rvsp">ضغط الرئوي</string>
     <string name="calc_tab_diastole">الوظيفة الانبساطية</string>
     <string name="calc_tab_mva">مساحة التاجي</string>
+    <!-- Global search -->
+    <string name="search_open">بحث</string>
+    <string name="search_hint">ابحث في المقاطع والخطوات والقيم والصمامات …</string>
+    <string name="search_intro">يبحث في المقاطع وخطوات الإرشاد والقيم الطبيعية والصمامات والحالات المرضية والحاسبات – بالعربية والألمانية والإنجليزية، دون اتصال.</string>
+    <string name="search_no_results">لا توجد نتائج</string>
+    <string name="search_clear">مسح</string>
+    <string name="search_cat_view">مقطع</string>
+    <string name="search_cat_step">خطوة</string>
+    <string name="search_cat_reference">قيمة طبيعية</string>
+    <string name="search_cat_valve">صمام</string>
+    <string name="search_cat_pathology">حالة مرضية</string>
+    <string name="search_cat_calculator">حاسبة</string>
+    <string name="ecg_scrub_hint">تخطيط القلب: اسحب لتمرير المقطع إطاراً إطاراً، أو انقر للانتقال</string>
 </resources>

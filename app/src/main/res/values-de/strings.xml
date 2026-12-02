@@ -224,4 +224,17 @@
     <string name="calc_tab_rvsp">sPAP / RVSP</string>
     <string name="calc_tab_diastole">Diastologie</string>
     <string name="calc_tab_mva">MÖF (PHT)</string>
+    <!-- Global search -->
+    <string name="search_open">Suche</string>
+    <string name="search_hint">Schnitte, Schritte, Werte, Klappen suchen …</string>
+    <string name="search_intro">Durchsucht Schnitte, Anleitungsschritte, Normalwerte, Klappen, Pathologie und Rechner – auf Deutsch, Englisch und Arabisch, offline.</string>
+    <string name="search_no_results">Keine Treffer</string>
+    <string name="search_clear">Löschen</string>
+    <string name="search_cat_view">Schnitt</string>
+    <string name="search_cat_step">Schritt</string>
+    <string name="search_cat_reference">Normalwert</string>
+    <string name="search_cat_valve">Klappe</string>
+    <string name="search_cat_pathology">Pathologie</string>
+    <string name="search_cat_calculator">Rechner</string>
+    <string name="ecg_scrub_hint">EKG: ziehen, um den Loop Bild für Bild zu durchfahren, tippen zum Springen</string>
 </resources>

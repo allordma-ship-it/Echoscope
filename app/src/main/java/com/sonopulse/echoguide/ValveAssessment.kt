@@ -66,15 +66,22 @@ private val GradeSevere: Color @Composable get() = EchoCritical
  * links into the view cockpits and real example recordings.
  */
 @Composable
-fun ValveAssessmentScreen(language: AppLanguage, onOpenView: (String) -> Unit) {
+fun ValveAssessmentScreen(
+    language: AppLanguage,
+    onOpenView: (String) -> Unit,
+    valveId: String? = null,
+    onSelectValve: ((String) -> Unit)? = null
+) {
     when (val state = rememberProtocolState()) {
         ProtocolState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = EchoPrimary)
         }
         is ProtocolState.Error -> Text(stringResource(R.string.protocol_error, state.message), color = MaterialTheme.colorScheme.error)
         is ProtocolState.Ready -> {
-            var valveId by rememberSaveable { mutableStateOf(state.protocol.valves.firstOrNull()?.id.orEmpty()) }
-            ValveAssessmentContent(state.protocol, language, valveId, { valveId = it }, onOpenView, Modifier.fillMaxSize())
+            // Selection hoisted by the app (global search can pick a valve); local state otherwise.
+            var localId by rememberSaveable { mutableStateOf(state.protocol.valves.firstOrNull()?.id.orEmpty()) }
+            val selected = valveId ?: localId
+            ValveAssessmentContent(state.protocol, language, selected, { id -> onSelectValve?.invoke(id) ?: run { localId = id } }, onOpenView, Modifier.fillMaxSize())
         }
     }
 }

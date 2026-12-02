@@ -261,18 +261,22 @@ fun SettingsScreen(
 
     if (systemInfoOpen) {
         val info = systemInfo(context, language, state)
+        // Resolved here, in the app language (the dialog window has the device configuration).
+        val infoTitle = stringResource(R.string.settings_system_information)
+        val copy = stringResource(R.string.settings_copy)
+        val close = stringResource(R.string.about_close)
         AlertDialog(
             onDismissRequest = { systemInfoOpen = false },
-            title = { Text(stringResource(R.string.settings_system_information)) },
+            title = { Text(infoTitle) },
             text = { Text(ltr(info), fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = EchoText) },
             confirmButton = {
                 TextButton(onClick = {
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
                         ?.setPrimaryClip(ClipData.newPlainText("EchoScope", info))
                     systemInfoOpen = false
-                }) { Text(stringResource(R.string.settings_copy)) }
+                }) { Text(copy) }
             },
-            dismissButton = { TextButton(onClick = { systemInfoOpen = false }) { Text(stringResource(R.string.about_close)) } },
+            dismissButton = { TextButton(onClick = { systemInfoOpen = false }) { Text(close) } },
             containerColor = EchoSurface
         )
     }

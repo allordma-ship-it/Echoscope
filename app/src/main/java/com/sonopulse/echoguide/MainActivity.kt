@@ -57,6 +57,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sonopulse.echoguide.features.settings.SettingsRoute
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.sonopulse.echoguide.features.settings.SettingsViewModel
+import com.sonopulse.echoguide.features.search.GlobalSearchDialog
+import com.sonopulse.echoguide.features.search.SearchTarget
+import androidx.compose.material.icons.filled.Search
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.sonopulse.echoguide.features.settings.ThemeMode
@@ -211,22 +214,82 @@ private fun EchoScopeScaffold(language: AppLanguage) {
     var selectedWindowId by rememberSaveable { mutableStateOf<String?>(null) }
     var lastViewId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectionScroll = rememberScrollState()
+    // Targets of the global search (and of view links): step, reference dialog, valve, calculator.
+    var requestedStep by rememberSaveable { mutableStateOf<Int?>(null) }
+    var requestedReference by rememberSaveable { mutableStateOf(false) }
+    var valveId by rememberSaveable { mutableStateOf<String?>(null) }
+    var calculatorName by rememberSaveable { mutableStateOf(EchoCalculator.ZSCORE.name) }
+    var calculatorRequest by rememberSaveable { mutableIntStateOf(0) }
+    var pathologyCaseId by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
     val openView: (String) -> Unit = { id ->
         lastViewId = id
         openViewId = id
+        requestedStep = null
+        requestedReference = false
     }
+    val openSearchTarget: (SearchTarget) -> Unit = { target ->
+        searchOpen = false
+        when (target) {
+            is SearchTarget.View -> { if (destination == EchoDestination.GUIDED) destination = EchoDestination.PROTOCOL; openView(target.viewId) }
+            is SearchTarget.Step -> {
+                if (destination == EchoDestination.GUIDED) destination = EchoDestination.PROTOCOL
+                openView(target.viewId)
+                requestedStep = target.stepIndex
+            }
+            is SearchTarget.Reference -> {
+                if (destination == EchoDestination.GUIDED) destination = EchoDestination.PROTOCOL
+                openView(target.viewId)
+                requestedReference = true
+            }
+            is SearchTarget.Valve -> { openViewId = null; valveId = target.valveId; destination = EchoDestination.VALVES }
+            is SearchTarget.Calculator -> {
+                openViewId = null
+                calculatorName = target.calculator.name
+                calculatorRequest++
+                destination = EchoDestination.ZSCORE
+            }
+            is SearchTarget.Pathology -> pathologyCaseId = target.caseId
+        }
+    }
+    // Search and the pathology overlay are drawn above the screens, whose loops pause meanwhile.
+    val overlays: @Composable () -> Unit = {
+        if (searchOpen) {
+            (rememberProtocolState() as? ProtocolState.Ready)?.let { ready ->
+                GlobalSearchDialog(ready.protocol, language, onDismiss = { searchOpen = false }, onOpen = openSearchTarget)
+            }
+        }
+        pathologyCaseId?.let { caseId ->
+            (rememberProtocolState() as? ProtocolState.Ready)?.let { ready ->
+                val case = ready.protocol.pathology.firstOrNull { it.id == caseId }
+                if (case != null) {
+                    // The selected case first, followed by the others of its group.
+                    val cases = listOf(case) + ready.protocol.pathology.filter { it.group == case.group && it.id != case.id }
+                    FullScreenDialog(onDismiss = { pathologyCaseId = null }) {
+                        PathologyGallery(ready.protocol, cases, language, Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+    val covered = LocalPlaybackSuspended.current || searchOpen || pathologyCaseId != null
 
     val detailId = openViewId
     // A view opened from Schnitte or from the valve assessment; Back returns to that tab.
     if (detailId != null && destination != EchoDestination.GUIDED) {
         BackHandler { openViewId = null }
-        ViewDetailScreen(
-            viewId = detailId,
-            language = language,
-            onBack = { openViewId = null },
-            onSelectView = { openView(it.id) },
-            modifier = Modifier.systemBarsPadding()
-        )
+        CompositionLocalProvider(LocalPlaybackSuspended provides covered) {
+            ViewDetailScreen(
+                viewId = detailId,
+                language = language,
+                onBack = { openViewId = null },
+                onSelectView = { openView(it.id) },
+                initialStep = requestedStep,
+                openReference = requestedReference,
+                modifier = Modifier.systemBarsPadding()
+            )
+        }
+        overlays()
         return
     }
 
@@ -234,7 +297,7 @@ private fun EchoScopeScaffold(language: AppLanguage) {
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (destination != EchoDestination.GUIDED) {
-                EchoTopBar()
+                EchoTopBar(onSearch = { searchOpen = true })
             } else {
                 Spacer(Modifier.statusBarsPadding())
             }
@@ -265,6 +328,7 @@ private fun EchoScopeScaffold(language: AppLanguage) {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            CompositionLocalProvider(LocalPlaybackSuspended provides covered) {
             when (destination) {
                 EchoDestination.PROTOCOL -> ViewSelectionScreen(
                     language = language,
@@ -273,11 +337,17 @@ private fun EchoScopeScaffold(language: AppLanguage) {
                     onOpenView = openView
                 )
                 EchoDestination.GUIDED -> GuidedExamScreen(language)
-                EchoDestination.VALVES -> ValveAssessmentScreen(language, onOpenView = openView)
-                EchoDestination.ZSCORE -> ClinicalCalculatorsScreen(language)
+                EchoDestination.VALVES -> ValveAssessmentScreen(language, onOpenView = openView, valveId = valveId, onSelectValve = { valveId = it })
+                EchoDestination.ZSCORE -> ClinicalCalculatorsScreen(
+                    language,
+                    initial = EchoCalculator.valueOf(calculatorName),
+                    requestKey = calculatorRequest
+                )
+            }
             }
         }
     }
+    overlays()
 }
 
 @Composable
@@ -286,7 +356,9 @@ private fun ViewDetailScreen(
     language: AppLanguage,
     onBack: () -> Unit,
     onSelectView: (EchoView) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialStep: Int? = null,
+    openReference: Boolean = false
 ) {
     when (val state = rememberProtocolState()) {
         ProtocolState.Loading -> CenteredMessage { CircularProgressIndicator(color = EchoPrimary) }
@@ -295,7 +367,7 @@ private fun ViewDetailScreen(
         }
         is ProtocolState.Ready -> {
             val view = state.protocol.allViews.firstOrNull { it.id == viewId } ?: state.protocol.allViews.first()
-            var stepIndex by rememberSaveable(view.id) { mutableIntStateOf(0) }
+            var stepIndex by rememberSaveable(view.id) { mutableIntStateOf((initialStep ?: 0).coerceIn(0, (view.steps.size - 1).coerceAtLeast(0))) }
             val count = view.steps.size
             val isLast = stepIndex >= count - 1
             ViewCockpit(
@@ -312,7 +384,8 @@ private fun ViewDetailScreen(
                 ),
                 onSelectView = onSelectView,
                 onBack = onBack,
-                modifier = modifier
+                modifier = modifier,
+                initialReferenceOpen = openReference
             )
         }
     }
@@ -495,7 +568,7 @@ private fun ViewCard(view: EchoView, language: AppLanguage, highlighted: Boolean
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun EchoTopBar() {
+private fun EchoTopBar(onSearch: (() -> Unit)? = null) {
     val openSettings = LocalOpenSettings.current
     Row(
         modifier = Modifier
@@ -516,6 +589,11 @@ private fun EchoTopBar() {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+        if (onSearch != null) {
+            IconButton(onClick = onSearch) {
+                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search_open), tint = EchoText)
+            }
         }
         if (openSettings != null) SettingsGearButton(openSettings)
     }

@@ -42,6 +42,7 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -99,12 +100,14 @@ fun ViewCockpit(
     navigator: StepNavigator,
     onSelectView: (EchoView) -> Unit,
     modifier: Modifier = Modifier,
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    /** Opens the reference dialog (normal values) right away, e.g. from the global search. */
+    initialReferenceOpen: Boolean = false
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var diagramOverlay by rememberSaveable { mutableStateOf(false) }
-    var referenceOpen by rememberSaveable { mutableStateOf(false) }
+    var referenceOpen by rememberSaveable { mutableStateOf(initialReferenceOpen) }
     // A full-screen dialog of the step card (pathology, calculator, example) covers the cockpit.
     var stepDialogOpen by remember { mutableStateOf(false) }
     // The cockpit loop pauses under every full-screen dialog that hides it and resumes afterwards.
@@ -857,10 +860,16 @@ internal fun FullScreenDialog(onDismiss: () -> Unit, content: @Composable Column
     // controls always sit above the navigation bar, plus 16 dp to keep them easy to reach.
     val hostBars = WindowInsets.systemBars.asPaddingValues()
     val layoutDirection = LocalLayoutDirection.current
+    // A dialog is a separate window whose composition gets the activity's own Context and
+    // Configuration: re-provide the in-app language (LocalizedRoot) so stringResource() inside
+    // the dialog follows it instead of the device language.
+    val appContext = LocalContext.current
+    val appConfiguration = LocalConfiguration.current
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+      CompositionLocalProvider(LocalContext provides appContext, LocalConfiguration provides appConfiguration, LocalLayoutDirection provides layoutDirection) {
         val bars = WindowInsets.systemBars.asPaddingValues()
         val top = maxOf(bars.calculateTopPadding(), hostBars.calculateTopPadding())
         val end = maxOf(bars.calculateEndPadding(layoutDirection), hostBars.calculateEndPadding(layoutDirection))
@@ -895,6 +904,7 @@ internal fun FullScreenDialog(onDismiss: () -> Unit, content: @Composable Column
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.about_close), tint = Color.White)
             }
         }
+      }
     }
 }
 
@@ -1338,10 +1348,13 @@ private fun StepCard(
         ExampleDialog(step.examples, step.title.get(language), language) { exampleOpen = false }
     }
     if (noteOpen && step?.note != null) {
+        // Resolved here, in the app language (the dialog window has the device configuration).
+        val done = stringResource(R.string.guided_done)
+        val noteTitle = stringResource(R.string.guided_note_title)
         AlertDialog(
             onDismissRequest = { noteOpen = false },
-            confirmButton = { TextButton(onClick = { noteOpen = false }) { Text(stringResource(R.string.guided_done)) } },
-            title = { Text(stringResource(R.string.guided_note_title), color = EchoCaution, fontWeight = FontWeight.Bold) },
+            confirmButton = { TextButton(onClick = { noteOpen = false }) { Text(done) } },
+            title = { Text(noteTitle, color = EchoCaution, fontWeight = FontWeight.Bold) },
             text = { Text(step.note.get(language), color = EchoText) },
             containerColor = EchoSurface
         )

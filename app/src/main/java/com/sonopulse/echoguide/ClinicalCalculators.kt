@@ -214,8 +214,14 @@ private fun severityColor(s: Severity): Color = when (s) {
 
 /** Bottom-navigation screen: tabs for Z-Score and the four echo calculators. */
 @Composable
-fun ClinicalCalculatorsScreen(language: AppLanguage, modifier: Modifier = Modifier, initial: EchoCalculator = EchoCalculator.ZSCORE) {
-    var tabName by rememberSaveable { mutableStateOf(initial.name) }
+fun ClinicalCalculatorsScreen(
+    language: AppLanguage,
+    modifier: Modifier = Modifier,
+    initial: EchoCalculator = EchoCalculator.ZSCORE,
+    /** Changed by the caller (global search) to select [initial] again. */
+    requestKey: Int = 0
+) {
+    var tabName by rememberSaveable(initial, requestKey) { mutableStateOf(initial.name) }
     val tab = EchoCalculator.valueOf(tabName)
     Column(modifier = modifier.fillMaxSize()) {
         Row(

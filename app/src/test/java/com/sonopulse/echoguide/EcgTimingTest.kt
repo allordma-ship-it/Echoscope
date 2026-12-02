@@ -46,4 +46,19 @@ class EcgTimingTest {
         assertEquals(2458L, phaseJumpTarget(2600, 3804, joined, endSystole = false))
         assertEquals(2458L + Math.round(673 * 292.0 / 595), phaseJumpTarget(2600, 3804, joined, endSystole = true))
     }
+
+    @Test
+    fun scrubbingMapsTheStripToClipTimeAndSnapsToPhases() {
+        assertEquals(0L, ecgPositionAt(-20f, 400f, 2000))
+        assertEquals(1000L, ecgPositionAt(200f, 400f, 2000))
+        assertEquals(1999L, ecgPositionAt(450f, 400f, 2000))           // clamped to the last frame
+        val timing = EcgTiming(beatMs = 1000, edMs = 100, esMs = 450)
+        val beats = beatsFor(timing, 2000)
+        // released 10 ms after the second R-wave → snaps to ED
+        assertEquals(1100L to StepPhase.ED, scrubSnap(1110, beats, 2000, snapMs = 30))
+        // released near the first T-wave end → ES
+        assertEquals(450L to StepPhase.ES, scrubSnap(440, beats, 2000, snapMs = 30))
+        // mid-diastole: free frame, no phase badge
+        assertEquals(800L to null, scrubSnap(800, beats, 2000, snapMs = 30))
+    }
 }

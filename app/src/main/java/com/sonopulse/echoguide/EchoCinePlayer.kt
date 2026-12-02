@@ -207,6 +207,17 @@ class LoopState internal constructor(private val player: ExoPlayer) {
         player.seekTo(target.coerceIn(0L, if (duration > 0) duration else Long.MAX_VALUE))
     }
 
+    /**
+     * Trackball-style scrubbing (drag / tap on the ECG strip): pauses and shows the frame at
+     * [positionMs]; the ED / ES badge is cleared because the frame is chosen by hand.
+     */
+    fun scrubTo(positionMs: Long) {
+        if (player.isPlaying || player.playWhenReady) player.pause()
+        frozenPhase = null
+        val duration = player.duration
+        player.seekTo(positionMs.coerceIn(0L, if (duration > 0) duration - 1 else Long.MAX_VALUE))
+    }
+
     /** Pauses on [positionMs] and shows the frozen-phase badge for [phase]. */
     fun freezeAt(phase: String, positionMs: Long) {
         player.pause()
