@@ -448,6 +448,7 @@ private fun ViewCard(view: EchoView, language: AppLanguage, highlighted: Boolean
                 AsyncImage(
                     model = MediaRegistry.assetUri(view.diagramAsset ?: view.svgAsset),
                     contentDescription = null,
+                    imageLoader = rememberEchoImageLoader(),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                 )

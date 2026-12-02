@@ -1,6 +1,9 @@
 package com.sonopulse.echoguide
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import kotlinx.serialization.Serializable
@@ -90,4 +93,11 @@ object EchoImages {
                 .build()
                 .also { loader = it }
         }
+}
+
+/** The shared [EchoImages] loader for an `AsyncImage` (`imageLoader = rememberEchoImageLoader()`). */
+@Composable
+fun rememberEchoImageLoader(): ImageLoader {
+    val context = LocalContext.current
+    return remember(context) { EchoImages.loader(context) }
 }

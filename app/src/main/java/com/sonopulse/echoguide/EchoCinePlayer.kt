@@ -88,7 +88,7 @@ private fun buildEchoPlayer(context: Context): ExoPlayer {
  * when the caller leaves the composition, paused while the app is in the background.
  */
 @Composable
-fun rememberEchoPlayer(): ExoPlayer {
+fun rememberEchoPlayer(suspended: Boolean = false): ExoPlayer {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val player = remember { buildEchoPlayer(context) }
@@ -111,11 +111,12 @@ fun rememberEchoPlayer(): ExoPlayer {
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    // Paused while a screen covers the cockpit (Settings), resumed afterwards if it was playing.
-    val suspended = LocalPlaybackSuspended.current
+    // Paused while a screen covers the loop (Settings via [LocalPlaybackSuspended], or a full-screen
+    // dialog opened over it via [suspended]), resumed afterwards if it was playing.
+    val paused = suspended || LocalPlaybackSuspended.current
     val resumeAfterSuspend = remember { booleanArrayOf(false) }
-    LaunchedEffect(player, suspended) {
-        if (suspended) {
+    LaunchedEffect(player, paused) {
+        if (paused) {
             resumeAfterSuspend[0] = player.playWhenReady
             player.pause()
         } else if (resumeAfterSuspend[0]) {

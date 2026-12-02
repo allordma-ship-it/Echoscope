@@ -28,10 +28,15 @@ data class AppSettings(
     val databaseSummary: String = ""
 )
 
-/** Single DataStore per process; migrates the language from the 1.x SharedPreferences ("echoscope_prefs"). */
+/**
+ * Single DataStore per process; migrates only the language from the 1.x SharedPreferences
+ * ("echoscope_prefs"). Without `keysToMigrate` the migration copies every key and then deletes the
+ * whole file, which would wipe the caliper-overlay switch that [com.sonopulse.echoguide.CaliperPreferences]
+ * still keeps there.
+ */
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(
     name = "echoscope_settings",
-    produceMigrations = { context -> listOf(SharedPreferencesMigration(context, "echoscope_prefs")) }
+    produceMigrations = { context -> listOf(SharedPreferencesMigration(context, "echoscope_prefs", keysToMigrate = setOf("app_language"))) }
 )
 
 /** Theme, language and offline-database status, stored with Jetpack DataStore (Preferences). */

@@ -1,1 +1,45 @@
-# alnaitool-app
+# EchoScope
+
+Offline guide to transthoracic echocardiography (TTE) for Android, in German, English and
+Arabic (RTL). Package `com.sonopulse.echoguide`, minSdk 26, targetSdk 35.
+
+## Features
+
+- **View cockpit** for all standard TTE views: real cine loops (Media3 ExoPlayer) with ECG timing,
+  ED / ES freeze, colour Doppler loops, step-by-step probe guidance, orientation drawings and
+  schema drawings with caliper / Doppler-cursor overlays.
+- **Valve assessment** for the aortic, mitral, tricuspid and pulmonary valve: grading criteria,
+  an interactive measurement guide (Vmax, VTI, PHT, E/A, TAPSE, PISA, VC) and spectral traces.
+- **Pathology gallery** with real loops and stills of common findings.
+- **Clinical calculators**: AVA (continuity equation), sPAP / RVSP, diastolic function
+  (ASE/EACVI 2016 algorithms A and B), MVA by PHT, Z-scores.
+- **Reference values** and guideline sources; light / dark theme; works fully offline.
+
+## Build and test
+
+Requires JDK 17 (the Android SDK is resolved through `local.properties` / `ANDROID_HOME`).
+
+```bash
+./gradlew testDebugUnitTest   # unit, Robolectric and screenshot tests
+./gradlew lintDebug           # Android lint
+./gradlew assembleDebug       # debug APK
+./gradlew assembleRelease     # R8-minified, unsigned release APK
+```
+
+CI (`.github/workflows/echoscope.yml`) runs the tests, lint and the release build on every push
+to `main`, and uploads the APK and the reports as artifacts.
+
+## Media licensing
+
+The bundled loops and images come from several sources with different licences (CC BY-SA,
+CC BY-NC, CC BY, permission-based). Every file is listed in [`ASSET_LICENSES.md`](ASSET_LICENSES.md)
+and registered at runtime in `app/src/main/assets/media/media_registry.json`; credits are shown in
+Settings › "About EchoScope & image credits". Some media do **not** allow commercial use – see
+[`FUTURE_COMMERCIAL_MIGRATION.md`](FUTURE_COMMERCIAL_MIGRATION.md) before any commercial release
+(`python3 scripts/check_commercial_assets.py` reports restricted files).
+
+## Disclaimer
+
+EchoScope is an educational tool for learning echocardiography. It is not a medical device, does
+not provide diagnoses and must not replace clinical judgement, formal training or the current
+guidelines.

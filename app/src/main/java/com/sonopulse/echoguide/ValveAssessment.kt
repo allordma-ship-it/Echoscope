@@ -133,7 +133,7 @@ internal fun ValveAssessmentContent(
         }
 
         if (valve.measurements.isNotEmpty()) {
-            MeasurementGuide(valve, protocol, language, onOpenView)
+            MeasurementGuide(valve, protocol, language, onOpenView, covered = pathologyOpen != null || exampleOpen != null)
         }
 
         listOf(
@@ -190,6 +190,7 @@ internal fun ValveAssessmentContent(
                             AsyncImage(
                                 model = MediaRegistry.assetUri(image.asset),
                                 contentDescription = image.caption.get(language),
+                                imageLoader = rememberEchoImageLoader(),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -325,11 +326,18 @@ private fun GradeCell(text: String, color: Color, modifier: Modifier) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MeasurementGuide(valve: HeartValve, protocol: EchoProtocol, language: AppLanguage, onOpenView: (String) -> Unit) {
+private fun MeasurementGuide(
+    valve: HeartValve,
+    protocol: EchoProtocol,
+    language: AppLanguage,
+    onOpenView: (String) -> Unit,
+    /** A full-screen dialog of the valve screen (pathology, examples) covers the loop: it pauses. */
+    covered: Boolean = false
+) {
     var selectedId by rememberSaveable(valve.id) { mutableStateOf(valve.measurements.first().id) }
     val meas = valve.measurements.firstOrNull { it.id == selectedId } ?: valve.measurements.first()
     var exampleOpen by remember { mutableStateOf(false) }
-    val player = rememberEchoPlayer()
+    val player = rememberEchoPlayer(suspended = covered || exampleOpen)
     val loop = rememberLoopState(player, meas.loop)
     val viewTitle = protocol.allViews.firstOrNull { it.id == meas.view }?.title?.get(language).orEmpty()
 
@@ -419,6 +427,7 @@ private fun RealTrace(trace: SpectralTrace, modifier: Modifier = Modifier) {
             AsyncImage(
                 model = MediaRegistry.assetUri(trace.asset),
                 contentDescription = null,
+                imageLoader = rememberEchoImageLoader(),
                 contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxSize()
             )

@@ -77,4 +77,24 @@ class EchoCalcTest {
         assertEquals("2.5", normalizeNumberInput("\u06F2\u066B\u06F5"))
         assertEquals(true, "\u06F2\u06F5".all { it.isDigit() })
     }
+
+    @Test
+    fun normalLvefAlgorithmA() {
+        // Normal adult: E/A 1.3, e' 10 / 14, E/e' 6.7, TR 2.3, LAVI 25 → 0 of 4 → normal (grade 0)
+        val normal = EchoCalc.diastolic(80.0, 60.0, 10.0, 14.0, trVmax = 2.3, lavi = 25.0, normalLvef = true)
+        assertEquals(0, normal.grade)
+        assertEquals(0, normal.normalEfCriteriaPositive)
+        assertEquals(4, normal.normalEfCriteriaAvailable)
+        // Athlete: E/A > 2 with normal e' → normal, not "restrictive grade III"
+        val athlete = EchoCalc.diastolic(95.0, 40.0, 13.0, 18.0, normalLvef = true)
+        assertEquals(0, athlete.grade)
+        assertEquals(3, EchoCalc.diastolic(95.0, 40.0, 13.0, 18.0).grade)   // reduced EF path unchanged
+        // 2 of 4 (e' septal 6, LAVI 38) → indeterminate
+        assertNull(EchoCalc.diastolic(80.0, 60.0, 6.0, 12.0, trVmax = 2.4, lavi = 38.0, normalLvef = true).grade)
+        // 3 of 4 (E/e' 16.7, e' ↓, TR 3.0, LAVI 30) → dysfunction → algorithm B: E/e' and TR positive → grade II
+        val dysfunction = EchoCalc.diastolic(100.0, 77.0, 5.0, 7.0, trVmax = 3.0, lavi = 30.0, normalLvef = true)
+        assertEquals(3, dysfunction.normalEfCriteriaPositive)
+        assertEquals(2, dysfunction.grade)
+        assertEquals(true, dysfunction.gradedByAlgorithmB)
+    }
 }

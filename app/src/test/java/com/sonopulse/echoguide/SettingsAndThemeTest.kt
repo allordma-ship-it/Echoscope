@@ -19,11 +19,17 @@ import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sonopulse.echoguide.features.settings.AppSettings
 import com.sonopulse.echoguide.features.settings.DatabaseStatus
+import com.sonopulse.echoguide.features.settings.SettingsRepository
 import com.sonopulse.echoguide.features.settings.SettingsScreen
+import com.sonopulse.echoguide.features.settings.protocolImageAssets
+import com.sonopulse.echoguide.features.settings.protocolLoopAssets
 import com.sonopulse.echoguide.features.settings.SettingsUiState
 import com.sonopulse.echoguide.features.settings.ThemeMode
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -165,5 +171,37 @@ class SettingsAndThemeTest {
         assertEquals(2, compose.onAllNodesWithText("Hochgradige Aortenklappenstenose").fetchSemanticsNodes().size)  // chip + title
         System.setProperty("roborazzi.test.record", "true")
         compose.onRoot().captureRoboImage("build/cockpit-screens/pathology_aortic_de.png")
+    }
+
+    @Test
+    fun settingsDataStoreKeepsTheCaliperChoice() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        // 1.x state in the shared "echoscope_prefs": a language (migrated) and the caliper switch (must stay).
+        context.getSharedPreferences("echoscope_prefs", android.content.Context.MODE_PRIVATE)
+            .edit().putString("app_language", "de").commit()
+        CaliperPreferences.save(context, false)
+        val repository = SettingsRepository(context)
+        runBlocking {
+            repository.settings.first()                       // DataStore initialisation runs the migration
+            repository.setThemeMode(ThemeMode.DARK)
+            repository.setDatabaseVerified(1L, "test")
+            assertEquals(ThemeMode.DARK, repository.settings.first().themeMode)
+        }
+        assertFalse("caliper OFF must survive the DataStore migration", CaliperPreferences.load(context))
+        assertTrue(context.getSharedPreferences("echoscope_prefs", android.content.Context.MODE_PRIVATE).contains("caliper_overlay"))
+    }
+
+    @Test
+    fun databaseCheckCoversEveryReferencedAsset() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val protocol = runBlocking { (EchoRepository.load(context) as ProtocolState.Ready).protocol }
+        val loops = protocolLoopAssets(protocol)
+        val images = protocolImageAssets(protocol)
+        // Coverage: orientation in all languages, light schema rasters, ES frames, valve traces and examples.
+        assertTrue(images.any { it.endsWith("_ar.svg") } && images.any { it.endsWith("_de.svg") })
+        assertTrue(images.any { it.endsWith("_light.webp") } && images.any { "_es_" in it })
+        assertTrue(images.containsAll(protocol.valves.flatMap { v -> v.measurements.mapNotNull { it.trace?.asset } }))
+        val missing = (loops + images).map { MediaRegistry.resolve(it) }.filterNot { EchoRepository.assetExists(context, it) }
+        assertEquals(emptyList<String>(), missing)
     }
 }

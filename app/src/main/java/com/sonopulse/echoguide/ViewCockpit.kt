@@ -102,7 +102,12 @@ fun ViewCockpit(
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    val player = rememberEchoPlayer()
+    var diagramOverlay by rememberSaveable { mutableStateOf(false) }
+    var referenceOpen by rememberSaveable { mutableStateOf(false) }
+    // A full-screen dialog of the step card (pathology, calculator, example) covers the cockpit.
+    var stepDialogOpen by remember { mutableStateOf(false) }
+    // The cockpit loop pauses under every full-screen dialog that hides it and resumes afterwards.
+    val player = rememberEchoPlayer(suspended = diagramOverlay || referenceOpen || stepDialogOpen)
     // 2D ⇄ colour Doppler: -1 = the view's 2D loop, otherwise an index into its colour loops.
     val colorLoops = remember(view.id) { protocol.colorLoopsFor(view.id) }
     var colorIndex by rememberSaveable(view.id) { mutableIntStateOf(-1) }
@@ -113,8 +118,6 @@ fun ViewCockpit(
 
     var tab by rememberSaveable { mutableStateOf(DeckTab.STEPS) }
     var videoOverlay by rememberSaveable { mutableStateOf(false) }
-    var diagramOverlay by rememberSaveable { mutableStateOf(false) }
-    var referenceOpen by rememberSaveable { mutableStateOf(false) }
     val checked = remember { mutableStateMapOf<String, Boolean>() }
     val (caliperOn, toggleCaliper) = rememberCaliperEnabled()
     val step = navigator.step
@@ -223,7 +226,7 @@ fun ViewCockpit(
                     DeckTabBar(selected = tab, onSelect = { tab = it })
                     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                         when (tab) {
-                            DeckTab.STEPS -> StepCard(protocol, view, navigator, language, onOpenReference = { referenceOpen = true })
+                            DeckTab.STEPS -> StepCard(protocol, view, navigator, language, onOpenReference = { referenceOpen = true }, onDialogOpenChanged = { stepDialogOpen = it })
                             DeckTab.CONSOLE -> EchoControlConsole(view, protocol.consoleControls, language,
                                 onColorKey = if (colorLoops.isNotEmpty()) cycleColor else null)
                             DeckTab.TIMING -> TimingProbePanel(view, language) {
@@ -1016,7 +1019,7 @@ private fun VideoOverlay(
                 }
             }
         }
-        Text("© $credit", style = MaterialTheme.typography.labelSmall, color = EchoMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(credit, style = MaterialTheme.typography.labelSmall, color = EchoMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(stringResource(R.string.zoom_hint), style = MaterialTheme.typography.labelSmall, color = EchoMuted)
     }
 }
@@ -1241,11 +1244,23 @@ private fun DeckCard(modifier: Modifier = Modifier, content: @Composable ColumnS
 
 /** Tab 1: the active step with its normal-range badge and inline step navigation. */
 @Composable
-private fun StepCard(protocol: EchoProtocol, view: EchoView, nav: StepNavigator, language: AppLanguage, onOpenReference: () -> Unit) {
+private fun StepCard(
+    protocol: EchoProtocol,
+    view: EchoView,
+    nav: StepNavigator,
+    language: AppLanguage,
+    onOpenReference: () -> Unit,
+    onDialogOpenChanged: (Boolean) -> Unit = {}
+) {
     var noteOpen by remember { mutableStateOf(false) }
     var exampleOpen by remember { mutableStateOf(false) }
     var calculatorOpen by remember { mutableStateOf(false) }
     var pathologyOpen by remember { mutableStateOf(false) }
+    // Reports a full-screen dialog over the cockpit so its loop pauses; cleared when the card leaves.
+    val dialogOpen = pathologyOpen || calculatorOpen || exampleOpen
+    val reportDialog by rememberUpdatedState(onDialogOpenChanged)
+    LaunchedEffect(dialogOpen) { reportDialog(dialogOpen) }
+    DisposableEffect(Unit) { onDispose { reportDialog(false) } }
     val step = nav.step
     val calculator = calculatorForStep(step)
     val cases = protocol.pathologyFor(view.id)

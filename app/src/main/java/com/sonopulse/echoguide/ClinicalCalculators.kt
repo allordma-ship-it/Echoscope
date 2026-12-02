@@ -54,14 +54,21 @@ data class ContinuityResult(val lvotAreaCm2: Double, val strokeVolumeMl: Double,
 /** Right-atrial pressure from the IVC and the systolic PA / RV pressure from the TR jet. */
 data class RvspResult(val rapMmHg: Int, val gradientMmHg: Double, val rvspMmHg: Double, val phProbability: Severity)
 
-/** Diastolic function (ASE/EACVI 2016 algorithm, LV filling pressure). */
+/** Diastolic function (ASE/EACVI 2016 algorithms A and B, LV filling pressure). */
 data class DiastolicResult(
     val eOverA: Double,
     val eOverEPrimeAverage: Double,
-    val grade: Int?,                    // 1, 2, 3 or null = indeterminate
+    val grade: Int?,                    // 0 = normal diastolic function, 1, 2, 3 or null = indeterminate
     val criteriaPositive: Int,
-    val criteriaAvailable: Int
-)
+    val criteriaAvailable: Int,
+    /** Algorithm A (normal LVEF) criteria: positive / available; null when Algorithm A was not applied. */
+    val normalEfCriteriaPositive: Int? = null,
+    val normalEfCriteriaAvailable: Int? = null
+) {
+    /** True when the grade comes from Algorithm B ([criteriaPositive] / [criteriaAvailable] are its filling-pressure criteria). */
+    val gradedByAlgorithmB: Boolean
+        get() = normalEfCriteriaAvailable == null || (normalEfCriteriaPositive ?: 0) * 2 > normalEfCriteriaAvailable
+}
 
 data class MvaResult(val mvaCm2: Double, val severity: Severity)
 
@@ -105,13 +112,41 @@ object EchoCalc {
     }
 
     /**
-     * ASE/EACVI 2016 (Nagueh): E/A ≤ 0.8 with E ≤ 50 cm/s → grade I; E/A ≥ 2 → grade III;
-     * otherwise count average E/e' > 14, TR Vmax > 2.8 m/s and LAVI > 34 ml/m² (optional
-     * inputs): ≥ 2 of 3 (or 2 of 2) positive → grade II, ≤ 1 of 3 (0 of 2) → grade I, else indeterminate.
+     * ASE/EACVI 2016 (Nagueh).
+     *
+     * Algorithm A ([normalLvef] = true, no myocardial disease) is applied first with up to four
+     * criteria: average E/e' > 14, e' septal < 7 or e' lateral < 10 cm/s, TR Vmax > 2.8 m/s,
+     * LAVI > 34 ml/m². Fewer than half positive → normal diastolic function (grade 0); exactly half →
+     * indeterminate; more than half → diastolic dysfunction, graded with Algorithm B.
+     *
+     * Algorithm B (reduced LVEF / myocardial disease, or dysfunction by Algorithm A): E/A ≤ 0.8 with
+     * E ≤ 50 cm/s → grade I; E/A ≥ 2 → grade III; otherwise count average E/e' > 14, TR Vmax > 2.8 m/s
+     * and LAVI > 34 ml/m² (optional inputs): ≥ 2 of 3 (or 2 of 2) positive → grade II, ≤ 1 of 3
+     * (0 of 2) → grade I, else indeterminate.
      */
-    fun diastolic(eCmS: Double, aCmS: Double, ePrimeSeptal: Double, ePrimeLateral: Double, trVmax: Double? = null, lavi: Double? = null): DiastolicResult {
+    fun diastolic(
+        eCmS: Double,
+        aCmS: Double,
+        ePrimeSeptal: Double,
+        ePrimeLateral: Double,
+        trVmax: Double? = null,
+        lavi: Double? = null,
+        normalLvef: Boolean = false
+    ): DiastolicResult {
         val ea = eCmS / aCmS
         val eeAvg = eCmS / ((ePrimeSeptal + ePrimeLateral) / 2)
+        var aPositive: Int? = null
+        var aTotal: Int? = null
+        if (normalLvef) {
+            val a = listOfNotNull(eeAvg > 14, ePrimeSeptal < 7 || ePrimeLateral < 10, trVmax?.let { it > 2.8 }, lavi?.let { it > 34 })
+            val positive = a.count { it }
+            aPositive = positive
+            aTotal = a.size
+            when {
+                positive * 2 < a.size -> return DiastolicResult(ea, eeAvg, 0, positive, a.size, positive, a.size)
+                positive * 2 == a.size -> return DiastolicResult(ea, eeAvg, null, positive, a.size, positive, a.size)
+            }
+        }
         val criteria = listOfNotNull(eeAvg > 14, trVmax?.let { it > 2.8 }, lavi?.let { it > 34 })
         val positive = criteria.count { it }
         val grade = when {
@@ -121,7 +156,7 @@ object EchoCalc {
             criteria.size == 2 -> when (positive) { 2 -> 2; 0 -> 1; else -> null }
             else -> null
         }
-        return DiastolicResult(ea, eeAvg, grade, positive, criteria.size)
+        return DiastolicResult(ea, eeAvg, grade, positive, criteria.size, aPositive, aTotal)
     }
 
     /** MVA = 220 / PHT; mild > 1.5, moderate 1.0–1.5, severe < 1.0 cm² (ASE/EAE 2009). */
@@ -237,7 +272,7 @@ private fun AvaCalculator(language: AppLanguage) {
     CalcTitle(t("Aortic valve area – continuity equation", "Aortenklappenöffnungsfläche – Kontinuitätsgleichung", "مساحة الصمام الأبهري – معادلة الاستمرارية"), language,
         "SV = π·(D/2)²·VTI(LVOT)   ·   AVA = SV / VTI(AV)")
     EchoCard {
-        CalcField(d, { d = it }, "LVOT Diameter (cm)", d.isNotBlank() && d.num()?.takeIf { it in 1.0..4.0 } == null)
+        CalcField(d, { d = it }, t("LVOT diameter (cm)", "LVOT-Durchmesser (cm)", "قطر LVOT (سم)").get(language), d.isNotBlank() && d.num()?.takeIf { it in 1.0..4.0 } == null)
         CalcField(lvot, { lvot = it }, "LVOT VTI (cm)", lvot.isNotBlank() && lvot.num() == null)
         CalcField(av, { av = it }, "AV VTI (cm)", av.isNotBlank() && av.num() == null, ImeAction.Done)
     }
@@ -251,7 +286,7 @@ private fun AvaCalculator(language: AppLanguage) {
                 "أدخل قطر LVOT (PLAX، منتصف الانقباض) وVTI في LVOT (PW) وVTI الأبهري (CW)."), language)
         } else {
             val r = EchoCalc.continuity(dv, lv, avv)
-            Row2("LVOT area", "${r.lvotAreaCm2.f(2)} cm²")
+            Row2(t("LVOT area", "LVOT-Fläche", "مساحة LVOT").get(language), "${r.lvotAreaCm2.f(2)} cm²")
             Row2(t("Stroke volume (SV)", "Schlagvolumen (SV)", "حجم الضربة (SV)").get(language), "${r.strokeVolumeMl.f(0)} ml")
             Row2("DVI (VTI LVOT / AV)", r.dvi.f(2) + if (r.dvi < 0.25) "  (< 0.25)" else "")
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -309,9 +344,24 @@ private fun DiastoleCalculator(language: AppLanguage) {
     var lat by rememberSaveable { mutableStateOf("") }
     var tr by rememberSaveable { mutableStateOf("") }
     var lavi by rememberSaveable { mutableStateOf("") }
+    var normalLvef by rememberSaveable { mutableStateOf(true) }
     CalcTitle(t("Diastolic function (ASE/EACVI 2016)", "Diastolische Funktion (ASE/EACVI 2016)", "الوظيفة الانبساطية (ASE/EACVI 2016)"), language,
         "E/A · E/e' avg = E / ((e' sept + e' lat) / 2)")
     EchoCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = normalLvef,
+                onClick = { normalLvef = true },
+                label = { Text(t("Normal LVEF", "Normale LVEF", "LVEF طبيعي").get(language)) },
+                modifier = Modifier.weight(1f)
+            )
+            FilterChip(
+                selected = !normalLvef,
+                onClick = { normalLvef = false },
+                label = { Text(t("Reduced LVEF / myocardial disease", "Reduzierte LVEF / Myokarderkrankung", "LVEF منخفض / مرض عضلي قلبي").get(language), maxLines = 2) },
+                modifier = Modifier.weight(1f)
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CalcField(e, { e = it }, "E (cm/s)", e.isNotBlank() && e.num() == null, modifier = Modifier.weight(1f))
             CalcField(a, { a = it }, "A (cm/s)", a.isNotBlank() && a.num() == null, modifier = Modifier.weight(1f))
@@ -336,25 +386,35 @@ private fun DiastoleCalculator(language: AppLanguage) {
                 "Mitral-E und -A (PW an den Segelspitzen) sowie e' septal / lateral (TDI) eingeben.",
                 "أدخل E وA (PW عند أطراف الوريقات) وe' الحاجزي والجانبي (TDI)."), language)
         } else {
-            val r = EchoCalc.diastolic(ev, av, sv, lv, tr.num(), lavi.num())
+            val r = EchoCalc.diastolic(ev, av, sv, lv, tr.num(), lavi.num(), normalLvef)
             Row2("E/A", r.eOverA.f(2))
             Row2("E/e' (avg)", r.eOverEPrimeAverage.f(1) + if (r.eOverEPrimeAverage > 14) "  (> 14)" else "")
             Row2("e' septal / lateral", "${sv.f(0)} / ${lv.f(0)} cm/s" +
                 if (sv < 7 || lv < 10) "  ↓" else "")
-            if (r.criteriaAvailable > 0) {
-                Row2(t("Criteria positive", "Kriterien positiv", "معايير إيجابية").get(language), "${r.criteriaPositive} / ${r.criteriaAvailable}")
+            if (r.normalEfCriteriaAvailable != null) {
+                Row2(t("Normal-EF criteria positive", "Kriterien bei normaler EF positiv", "معايير EF الطبيعي الإيجابية").get(language),
+                    "${r.normalEfCriteriaPositive} / ${r.normalEfCriteriaAvailable}")
+            }
+            if (r.gradedByAlgorithmB && r.criteriaAvailable > 0) {
+                Row2(t("Filling-pressure criteria positive", "Füllungsdruck-Kriterien positiv", "معايير ضغط الامتلاء الإيجابية").get(language), "${r.criteriaPositive} / ${r.criteriaAvailable}")
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             val (sev, text) = when (r.grade) {
+                0 -> Severity.NORMAL to t("Normal diastolic function", "Normale diastolische Funktion", "وظيفة انبساطية طبيعية")
                 1 -> Severity.MILD to t("Grade I – impaired relaxation, normal LA pressure", "Grad I – Relaxationsstörung, normaler LA-Druck", "الدرجة I – اضطراب الارتخاء، ضغط أذيني طبيعي")
                 2 -> Severity.MODERATE to t("Grade II – pseudonormal, elevated LA pressure", "Grad II – pseudonormal, erhöhter LA-Druck", "الدرجة II – نمط كاذب الطبيعي، ضغط أذيني مرتفع")
                 3 -> Severity.SEVERE to t("Grade III – restrictive, elevated LA pressure", "Grad III – restriktiv, erhöhter LA-Druck", "الدرجة III – نمط تقييدي، ضغط أذيني مرتفع")
                 else -> Severity.INDETERMINATE to t("Indeterminate – add TR Vmax / LAVI", "Nicht bestimmbar – TR-Vmax / LAVI ergänzen", "غير محدد – أضف TR وLAVI")
             }
-            BigResult(t("Filling pattern", "Füllungsmuster", "نمط الامتلاء").get(language), r.grade?.let { "${t("Grade", "Grad", "الدرجة").get(language)} $it" } ?: "?", sev, text, language)
-            Hint(t("In patients with normal EF first check e' septal < 7, e' lateral < 10, E/e' > 14, TR > 2.8 m/s, LAVI > 34 ml/m² (≥ 3 of 4 → diastolic dysfunction).",
-                "Bei normaler EF zuerst prüfen: e' septal < 7, e' lateral < 10, E/e' > 14, TR > 2,8 m/s, LAVI > 34 ml/m² (≥ 3 von 4 → diastolische Dysfunktion).",
-                "عند EF طبيعي تحقق أولاً: e' حاجزي < 7، جانبي < 10، E/e' > 14، TR > 2.8 م/ث، LAVI > 34 (≥ 3 من 4 → خلل انبساطي)."), language)
+            val value = when (r.grade) {
+                null -> "?"
+                0 -> t("Normal", "Normal", "طبيعي").get(language)
+                else -> "${t("Grade", "Grad", "الدرجة").get(language)} ${r.grade}"
+            }
+            BigResult(t("Filling pattern", "Füllungsmuster", "نمط الامتلاء").get(language), value, sev, text, language)
+            Hint(t("Normal LVEF (algorithm A): e' septal < 7 or lateral < 10, E/e' > 14, TR > 2.8 m/s, LAVI > 34 ml/m² – < 50 % positive → normal, 50 % → indeterminate, > 50 % → dysfunction, graded by algorithm B.",
+                "Normale LVEF (Algorithmus A): e' septal < 7 oder lateral < 10, E/e' > 14, TR > 2,8 m/s, LAVI > 34 ml/m² – < 50 % positiv → normal, 50 % → nicht bestimmbar, > 50 % → Dysfunktion, Graduierung nach Algorithmus B.",
+                "LVEF طبيعي (الخوارزمية A): e' حاجزي < 7 أو جانبي < 10، E/e' > 14، TR > 2.8 م/ث، LAVI > 34 – أقل من 50٪ إيجابي → طبيعي، 50٪ → غير محدد، أكثر من 50٪ → خلل يُصنَّف بالخوارزمية B."), language)
         }
     }
 }

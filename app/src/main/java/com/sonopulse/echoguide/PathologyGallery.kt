@@ -22,7 +22,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -61,6 +62,8 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
     val case = cases.firstOrNull { it.id == selectedId } ?: cases.first()
     var imageIndex by rememberSaveable(case.id) { mutableStateOf(0) }
     val uri = LocalUriHandler.current
+    val context = LocalContext.current
+    val imageLoader = remember(context) { EchoImages.loader(context) }
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.pathology_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = EchoText)
         GROUPS.forEach { (groupId, groupTitle) ->
@@ -91,6 +94,12 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
         val media = case.media
         val index = imageIndex.coerceIn(0, (media.size - 1).coerceAtLeast(0))
         val item = media.getOrNull(index)
+        // One player for every loop of every case (a single hardware decoder), paused while a still is shown.
+        val player = rememberEchoPlayer()
+        val showsLoop = item?.isLoop == true
+        LaunchedEffect(player, showsLoop) {
+            if (!showsLoop) player.pause()
+        }
         if (item != null) {
             // Imaging keeps its left-to-right orientation in Arabic.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -102,15 +111,13 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
                         .background(Color.Black)
                 ) {
                     if (item.isLoop) {
-                        key(item.asset) {
-                            val player = rememberEchoPlayer()
-                            val loop = rememberLoopState(player, item.asset)
-                            LoopBox(player, loop, item.asset, attached = true, modifier = Modifier.matchParentSize())
-                        }
+                        val loop = rememberLoopState(player, item.asset)
+                        LoopBox(player, loop, item.asset, attached = true, modifier = Modifier.matchParentSize())
                     } else {
                         AsyncImage(
-                            model = ImageRequest.Builder(LocalContext.current).data(MediaRegistry.assetUri(item.asset)).build(),
+                            model = ImageRequest.Builder(context).data(MediaRegistry.assetUri(item.asset)).build(),
                             contentDescription = item.caption.get(language),
+                            imageLoader = imageLoader,
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.matchParentSize()
                         )

@@ -4,7 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sonopulse.echoguide.AppLanguage
+import com.sonopulse.echoguide.EchoProtocol
 import com.sonopulse.echoguide.EchoRepository
+import com.sonopulse.echoguide.GalleryImage
+import com.sonopulse.echoguide.MediaRegistry
+import com.sonopulse.echoguide.localizedOrientationAsset
 import com.sonopulse.echoguide.ProtocolState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,11 +76,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 ProtocolState.Loading -> DatabaseStatus.Checking
                 is ProtocolState.Ready -> withContext(Dispatchers.IO) {
                     val p = state.protocol
-                    val loops = (p.allViews.map { it.videoAsset } + p.colorLoops.values.map { it.asset } +
-                        p.pathology.flatMap { c -> c.media.filter { it.isLoop }.map { it.asset } }).distinct()
-                    val images = (p.allViews.flatMap { v -> v.schemaGallery.map { it.asset } + v.steps.flatMap { s -> s.examples.map { it.asset } } } +
-                        p.pathology.flatMap { c -> c.media.filterNot { it.isLoop }.map { it.asset } }).distinct()
-                    val missing = (loops + images).filterNot { EchoRepository.assetExists(app, it) }
+                    val loops = protocolLoopAssets(p)
+                    val images = protocolImageAssets(p)
+                    // Checked as the app loads them: through the licence registry (replacements included).
+                    MediaRegistry.load(app)
+                    val missing = (loops + images).map { MediaRegistry.resolve(it) }.distinct()
+                        .filterNot { EchoRepository.assetExists(app, it) }
                     if (missing.isNotEmpty()) {
                         DatabaseStatus.Error("${missing.size} missing: ${missing.take(3).joinToString()}")
                     } else {
@@ -97,4 +102,36 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             }
         }
     }
+}
+
+/** Every cine loop the protocol references: view loops, colour Doppler loops, pathology and valve-measurement loops. */
+internal fun protocolLoopAssets(p: EchoProtocol): List<String> =
+    (p.allViews.map { it.videoAsset } +
+        p.colorLoops.values.map { it.asset } +
+        p.pathology.flatMap { c -> c.media.filter { it.isLoop }.map { it.asset } } +
+        p.valves.flatMap { v -> v.measurements.map { it.loop } }).distinct()
+
+/**
+ * Every bundled image the protocol references: view diagrams and legacy schematics, the orientation
+ * illustration in all three languages, probe / atlas / schema galleries (with the end-systolic frame
+ * and, for caliper schemas, the light-theme raster), step and valve examples, valve-measurement
+ * examples and spectral traces, and the pathology stills.
+ */
+internal fun protocolImageAssets(p: EchoProtocol): List<String> {
+    fun GalleryImage.assets(): List<String> {
+        val own = listOfNotNull(asset, systolicAsset)
+        val light = if (calipers) own.filter { it.endsWith("_dark.webp") }.map { it.replace("_dark.webp", "_light.webp") } else emptyList()
+        return own + light
+    }
+    return (p.allViews.flatMap { v ->
+        listOfNotNull(v.diagramAsset, v.svgAsset) +
+            (v.orientationAsset?.let { o -> AppLanguage.entries.map { localizedOrientationAsset(o, it) } } ?: emptyList()) +
+            (v.probeGallery + v.atlasGallery + v.schemaGallery).flatMap { it.assets() } +
+            v.steps.flatMap { s -> s.examples.flatMap { it.assets() } }
+    } +
+        p.valves.flatMap { v ->
+            v.examples.flatMap { it.assets() } +
+                v.measurements.flatMap { m -> listOfNotNull(m.example, m.trace?.asset) }
+        } +
+        p.pathology.flatMap { c -> c.media.filterNot { it.isLoop }.map { it.asset } }).distinct()
 }
