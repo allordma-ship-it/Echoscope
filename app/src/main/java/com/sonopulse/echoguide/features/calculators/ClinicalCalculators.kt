@@ -1,8 +1,6 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.features.calculators
 
 import androidx.annotation.StringRes
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -35,12 +33,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.GuideStep
+import com.sonopulse.echoguide.core.ui.EchoCaution
+import com.sonopulse.echoguide.core.ui.EchoCritical
+import com.sonopulse.echoguide.core.ui.EchoMuted
+import com.sonopulse.echoguide.core.ui.EchoNormal
+import com.sonopulse.echoguide.core.ui.EchoNumberField
+import com.sonopulse.echoguide.core.ui.EchoPrimary
+import com.sonopulse.echoguide.core.ui.EchoPrimaryFill
+import com.sonopulse.echoguide.core.ui.EchoSky
+import com.sonopulse.echoguide.core.ui.EchoText
+import com.sonopulse.echoguide.core.ui.ltr
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.pow

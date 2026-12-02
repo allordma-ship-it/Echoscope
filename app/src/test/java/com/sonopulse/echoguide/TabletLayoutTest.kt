@@ -10,6 +10,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.EchoRepository
+import com.sonopulse.echoguide.core.data.ProtocolState
+import com.sonopulse.echoguide.core.ui.EchoScopeTheme
+import com.sonopulse.echoguide.features.cockpit.StepNavigator
+import com.sonopulse.echoguide.features.cockpit.ViewCockpit
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule

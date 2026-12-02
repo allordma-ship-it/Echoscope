@@ -1,6 +1,15 @@
 package com.sonopulse.echoguide
 
 import androidx.test.core.app.ApplicationProvider
+import com.sonopulse.echoguide.core.data.EchoProtocol
+import com.sonopulse.echoguide.core.data.EchoRepository
+import com.sonopulse.echoguide.core.data.ProtocolState
+import com.sonopulse.echoguide.features.cockpit.MeasurementQuiz
+import com.sonopulse.echoguide.features.cockpit.QuizGrade
+import com.sonopulse.echoguide.features.quiz.SpotQuiz
+import com.sonopulse.echoguide.features.quiz.SpotQuizKind
+import com.sonopulse.echoguide.features.quiz.SpotQuizMode
+import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -9,7 +18,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.random.Random
 
 /** Measurement quiz scoring and spot-quiz question generation. */
 @RunWith(RobolectricTestRunner::class)

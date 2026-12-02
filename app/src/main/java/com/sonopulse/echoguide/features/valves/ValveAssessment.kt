@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.features.valves
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
@@ -51,7 +52,45 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import androidx.compose.ui.text.drawText
+import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.CaseLibrary
+import com.sonopulse.echoguide.core.data.ChecklistKeys
+import com.sonopulse.echoguide.core.data.EchoProtocol
+import com.sonopulse.echoguide.core.data.GalleryImage
+import com.sonopulse.echoguide.core.data.GradingTable
+import com.sonopulse.echoguide.core.data.HeartValve
+import com.sonopulse.echoguide.core.data.ProtocolState
+import com.sonopulse.echoguide.core.data.SpectralTrace
+import com.sonopulse.echoguide.core.data.rememberChecklist
+import com.sonopulse.echoguide.core.media.LoopBox
+import com.sonopulse.echoguide.core.media.MediaRegistry
+import com.sonopulse.echoguide.core.media.rememberEchoImageLoader
+import com.sonopulse.echoguide.core.media.rememberEchoPlayer
+import com.sonopulse.echoguide.core.media.rememberLoopState
+import com.sonopulse.echoguide.core.ui.EchoBackground
+import com.sonopulse.echoguide.core.ui.EchoCaution
+import com.sonopulse.echoguide.core.ui.EchoCritical
+import com.sonopulse.echoguide.core.ui.EchoCriticalFill
+import com.sonopulse.echoguide.core.ui.EchoMuted
+import com.sonopulse.echoguide.core.ui.EchoNormal
+import com.sonopulse.echoguide.core.ui.EchoOnAccent
+import com.sonopulse.echoguide.core.ui.EchoOutline
+import com.sonopulse.echoguide.core.ui.EchoPalette
+import com.sonopulse.echoguide.core.ui.EchoPrimary
+import com.sonopulse.echoguide.core.ui.EchoPrimaryFill
+import com.sonopulse.echoguide.core.ui.EchoSky
+import com.sonopulse.echoguide.core.ui.EchoSurface
+import com.sonopulse.echoguide.core.ui.EchoSurfaceHigh
+import com.sonopulse.echoguide.core.ui.EchoText
+import com.sonopulse.echoguide.core.ui.ExampleDialog
+import com.sonopulse.echoguide.core.ui.FullScreenDialog
+import com.sonopulse.echoguide.features.calculators.CalculatorBody
+import com.sonopulse.echoguide.features.calculators.EchoCalculator
+import com.sonopulse.echoguide.features.cockpit.CaliperCanvas
+import com.sonopulse.echoguide.features.cockpit.ChecklistResetButton
+import com.sonopulse.echoguide.features.pathology.PathologyGallery
+import com.sonopulse.echoguide.rememberProtocolState
 
 /** Narrow table cells: hyphenate long German words ("Regurgitations-volumen") instead of cutting them. */
 private val CellText = TextStyle(fontSize = 10.5.sp, hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)

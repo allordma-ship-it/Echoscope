@@ -1,10 +1,10 @@
 package com.sonopulse.echoguide.features.search
 
 import androidx.annotation.StringRes
-import com.sonopulse.echoguide.EchoCalculator
-import com.sonopulse.echoguide.EchoProtocol
-import com.sonopulse.echoguide.LocalizedText
 import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.EchoProtocol
+import com.sonopulse.echoguide.core.data.LocalizedText
+import com.sonopulse.echoguide.features.calculators.EchoCalculator
 import java.text.Normalizer
 
 /** Where a search result leads. */

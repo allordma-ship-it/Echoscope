@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.core.media
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -50,9 +50,14 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.EcgTiming
+import com.sonopulse.echoguide.core.data.EchoRepository
+import com.sonopulse.echoguide.core.data.StepPhase
+import com.sonopulse.echoguide.features.cockpit.beatsFor
+import java.lang.ref.WeakReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.lang.ref.WeakReference
 
 /** Duration of one frame at ~30 fps, used for frame-by-frame stepping. */
 const val FRAME_STEP_MS = 33L

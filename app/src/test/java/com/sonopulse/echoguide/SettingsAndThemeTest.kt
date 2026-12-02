@@ -4,29 +4,46 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.sonopulse.echoguide.features.settings.AppSettings
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.AppSettings
+import com.sonopulse.echoguide.core.data.ChecklistKeys
+import com.sonopulse.echoguide.core.data.EchoRepository
+import com.sonopulse.echoguide.core.data.ProtocolState
+import com.sonopulse.echoguide.core.data.SettingsRepository
+import com.sonopulse.echoguide.core.data.ThemeMode
+import com.sonopulse.echoguide.core.data.settingsMigrations
+import com.sonopulse.echoguide.core.media.LocalVideoSurfaceEnabled
+import com.sonopulse.echoguide.core.media.MediaRegistry
+import com.sonopulse.echoguide.core.ui.DarkEchoColors
+import com.sonopulse.echoguide.core.ui.EchoColors
+import com.sonopulse.echoguide.core.ui.EchoScopeLogo
+import com.sonopulse.echoguide.core.ui.EchoScopeTheme
+import com.sonopulse.echoguide.core.ui.LightEchoColors
+import com.sonopulse.echoguide.features.calculators.ClinicalCalculatorsScreen
+import com.sonopulse.echoguide.features.calculators.EchoCalculator
+import com.sonopulse.echoguide.features.cockpit.StepNavigator
+import com.sonopulse.echoguide.features.cockpit.ViewCockpit
+import com.sonopulse.echoguide.features.pathology.PathologyGallery
 import com.sonopulse.echoguide.features.settings.DatabaseStatus
-import com.sonopulse.echoguide.features.settings.SettingsRepository
 import com.sonopulse.echoguide.features.settings.SettingsScreen
+import com.sonopulse.echoguide.features.settings.SettingsUiState
 import com.sonopulse.echoguide.features.settings.protocolImageAssets
 import com.sonopulse.echoguide.features.settings.protocolLoopAssets
-import com.sonopulse.echoguide.features.settings.SettingsUiState
-import com.sonopulse.echoguide.features.settings.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -184,7 +201,7 @@ class SettingsAndThemeTest {
         // A fresh store with the app's migrations (the process-wide store may already be initialised).
         val file = java.io.File(context.filesDir, "migration_test.preferences_pb").apply { delete() }
         val store = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
-            migrations = com.sonopulse.echoguide.features.settings.settingsMigrations(context),
+            migrations = com.sonopulse.echoguide.core.data.settingsMigrations(context),
             scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()),
             produceFile = { file }
         )

@@ -2,6 +2,11 @@ package com.sonopulse.echoguide
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.sonopulse.echoguide.core.ui.DarkEchoColors
+import com.sonopulse.echoguide.core.ui.EchoColors
+import com.sonopulse.echoguide.core.ui.LightEchoColors
+import com.sonopulse.echoguide.core.ui.ltr
+import com.sonopulse.echoguide.features.calculators.f
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

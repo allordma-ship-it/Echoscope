@@ -1,5 +1,11 @@
 package com.sonopulse.echoguide
 
+import com.sonopulse.echoguide.features.calculators.CardiacStructure
+import com.sonopulse.echoguide.features.calculators.KawasakiClass
+import com.sonopulse.echoguide.features.calculators.KawasakiCriteria
+import com.sonopulse.echoguide.features.calculators.ZInterpretation
+import com.sonopulse.echoguide.features.calculators.ZScoreMath
+import com.sonopulse.echoguide.features.calculators.normalizeNumberInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

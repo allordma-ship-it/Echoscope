@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.core.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size

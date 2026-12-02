@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.core.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -48,6 +48,13 @@ import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
+import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.CaliperOverlay
+import com.sonopulse.echoguide.core.data.SchemaLabel
+import com.sonopulse.echoguide.core.media.EchoImages
+import com.sonopulse.echoguide.core.media.MediaRegistry
+import com.sonopulse.echoguide.features.cockpit.CaliperCanvas
+import com.sonopulse.echoguide.features.cockpit.SchemaLabelLayer
 import kotlin.math.sqrt
 
 /** Coordinate space (viewBox) of every bundled anatomy SVG. */

@@ -1,6 +1,10 @@
 package com.sonopulse.echoguide
 
 import androidx.test.core.app.ApplicationProvider
+import com.sonopulse.echoguide.core.data.EchoRepository
+import com.sonopulse.echoguide.core.data.LocalizedText
+import com.sonopulse.echoguide.core.data.ProtocolState
+import com.sonopulse.echoguide.features.calculators.EchoCalculator
 import com.sonopulse.echoguide.features.search.SearchCategory
 import com.sonopulse.echoguide.features.search.SearchEntry
 import com.sonopulse.echoguide.features.search.SearchTarget

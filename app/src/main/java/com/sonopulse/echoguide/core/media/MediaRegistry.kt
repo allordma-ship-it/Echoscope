@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.core.media
 
 import android.content.Context
 import android.util.Log

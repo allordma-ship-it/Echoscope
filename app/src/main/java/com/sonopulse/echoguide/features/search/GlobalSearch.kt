@@ -51,16 +51,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.sonopulse.echoguide.AppLanguage
-import com.sonopulse.echoguide.EchoCalculator
-import com.sonopulse.echoguide.EchoMuted
-import com.sonopulse.echoguide.EchoPrimary
-import com.sonopulse.echoguide.EchoProtocol
-import com.sonopulse.echoguide.EchoSurface
-import com.sonopulse.echoguide.EchoText
-import com.sonopulse.echoguide.FullScreenDialog
-import com.sonopulse.echoguide.LocalizedText
 import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.EchoProtocol
+import com.sonopulse.echoguide.core.data.LocalizedText
+import com.sonopulse.echoguide.core.ui.EchoMuted
+import com.sonopulse.echoguide.core.ui.EchoPrimary
+import com.sonopulse.echoguide.core.ui.EchoSurface
+import com.sonopulse.echoguide.core.ui.EchoText
+import com.sonopulse.echoguide.core.ui.FullScreenDialog
+import com.sonopulse.echoguide.features.calculators.EchoCalculator
 
 /** Calculator names in all three languages (string resources), for matching in any language. */
 @Composable

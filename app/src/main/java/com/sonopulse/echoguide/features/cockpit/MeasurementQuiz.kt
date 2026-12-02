@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.features.cockpit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,6 +21,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.CaliperOverlay
+import com.sonopulse.echoguide.core.ui.EchoCaution
+import com.sonopulse.echoguide.core.ui.EchoCritical
+import com.sonopulse.echoguide.core.ui.EchoMuted
+import com.sonopulse.echoguide.core.ui.EchoNormal
+import com.sonopulse.echoguide.core.ui.EchoPrimary
+import com.sonopulse.echoguide.core.ui.EchoPrimaryFill
+import com.sonopulse.echoguide.core.ui.EchoSurface
+import com.sonopulse.echoguide.core.ui.EchoText
+import com.sonopulse.echoguide.core.ui.ltr
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.hypot

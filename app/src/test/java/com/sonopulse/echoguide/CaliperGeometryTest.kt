@@ -1,6 +1,8 @@
 package com.sonopulse.echoguide
 
 import androidx.compose.ui.geometry.Size
+import com.sonopulse.echoguide.features.cockpit.fitRect
+import com.sonopulse.echoguide.features.cockpit.isNormalizedBox
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

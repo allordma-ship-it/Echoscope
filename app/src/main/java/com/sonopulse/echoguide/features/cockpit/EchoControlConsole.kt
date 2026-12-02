@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.features.cockpit
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Canvas
@@ -55,6 +55,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.EchoView
+import com.sonopulse.echoguide.core.data.LocalizedText
+import com.sonopulse.echoguide.core.ui.EchoPalette
 import kotlin.math.cos
 import kotlin.math.sin
 

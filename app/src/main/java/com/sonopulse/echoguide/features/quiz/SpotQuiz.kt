@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.features.quiz
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +39,24 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.EchoProtocol
+import com.sonopulse.echoguide.core.data.EchoView
+import com.sonopulse.echoguide.core.data.PathologyCase
+import com.sonopulse.echoguide.core.media.EchoImages
+import com.sonopulse.echoguide.core.media.LoopBox
+import com.sonopulse.echoguide.core.media.MediaRegistry
+import com.sonopulse.echoguide.core.media.rememberEchoPlayer
+import com.sonopulse.echoguide.core.media.rememberLoopState
+import com.sonopulse.echoguide.core.ui.EchoCritical
+import com.sonopulse.echoguide.core.ui.EchoMuted
+import com.sonopulse.echoguide.core.ui.EchoNormal
+import com.sonopulse.echoguide.core.ui.EchoPrimary
+import com.sonopulse.echoguide.core.ui.EchoPrimaryFill
+import com.sonopulse.echoguide.core.ui.EchoSky
+import com.sonopulse.echoguide.core.ui.EchoText
+import com.sonopulse.echoguide.core.ui.ltr
 import kotlin.random.Random
 
 // ---------------------------------------------------------------------------------------------

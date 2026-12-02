@@ -1,10 +1,12 @@
 package com.sonopulse.echoguide
 
+import com.sonopulse.echoguide.core.media.CommercialUse
+import com.sonopulse.echoguide.core.media.MediaRegistry
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * Media licence registry: every bundled video / image is registered, nothing restricted or unverified

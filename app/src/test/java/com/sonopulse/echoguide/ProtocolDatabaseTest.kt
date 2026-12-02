@@ -1,12 +1,25 @@
 package com.sonopulse.echoguide
 
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.CaliperOverlay
+import com.sonopulse.echoguide.core.data.EchoProtocol
+import com.sonopulse.echoguide.core.data.EchoRepository
+import com.sonopulse.echoguide.core.data.LocalizedText
+import com.sonopulse.echoguide.core.data.StepPhase
+import com.sonopulse.echoguide.core.data.localizedOrientationAsset
+import com.sonopulse.echoguide.core.ui.SVG_HEIGHT
+import com.sonopulse.echoguide.core.ui.SVG_WIDTH
+import com.sonopulse.echoguide.features.calculators.f
+import com.sonopulse.echoguide.features.cockpit.CW_FOCUS
+import com.sonopulse.echoguide.features.cockpit.colorIndexForStep
+import com.sonopulse.echoguide.features.cockpit.isNormalizedBox
+import java.io.File
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
-import java.io.File
 
 class ProtocolDatabaseTest {
 

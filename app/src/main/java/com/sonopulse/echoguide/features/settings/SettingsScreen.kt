@@ -79,29 +79,29 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.sonopulse.echoguide.AppLanguage
-import com.sonopulse.echoguide.EchoBackground
-import com.sonopulse.echoguide.EchoCaution
-import com.sonopulse.echoguide.EchoCritical
-import com.sonopulse.echoguide.EchoMuted
-import com.sonopulse.echoguide.EchoNormal
-import com.sonopulse.echoguide.EchoOutline
-import com.sonopulse.echoguide.EchoPalette
-import com.sonopulse.echoguide.EchoPrimary
-import com.sonopulse.echoguide.EchoPrimaryFill
-import com.sonopulse.echoguide.EchoProtocol
-import com.sonopulse.echoguide.EchoScopeLogo
-import com.sonopulse.echoguide.EchoSurface
-import com.sonopulse.echoguide.EchoSurfaceHigh
-import com.sonopulse.echoguide.EchoText
-import com.sonopulse.echoguide.ProtocolState
 import com.sonopulse.echoguide.R
-import com.sonopulse.echoguide.ltr
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.EchoProtocol
+import com.sonopulse.echoguide.core.data.ProtocolState
+import com.sonopulse.echoguide.core.data.ThemeMode
+import com.sonopulse.echoguide.core.ui.EchoBackground
+import com.sonopulse.echoguide.core.ui.EchoCaution
+import com.sonopulse.echoguide.core.ui.EchoCritical
+import com.sonopulse.echoguide.core.ui.EchoMuted
+import com.sonopulse.echoguide.core.ui.EchoNormal
+import com.sonopulse.echoguide.core.ui.EchoOutline
+import com.sonopulse.echoguide.core.ui.EchoPalette
+import com.sonopulse.echoguide.core.ui.EchoPrimary
+import com.sonopulse.echoguide.core.ui.EchoPrimaryFill
+import com.sonopulse.echoguide.core.ui.EchoScopeLogo
+import com.sonopulse.echoguide.core.ui.EchoSurface
+import com.sonopulse.echoguide.core.ui.EchoSurfaceHigh
+import com.sonopulse.echoguide.core.ui.EchoText
+import com.sonopulse.echoguide.core.ui.ltr
+import com.sonopulse.echoguide.core.ui.tabularNumbers
 import com.sonopulse.echoguide.rememberProtocolState
-import com.sonopulse.echoguide.tabularNumbers
 import java.text.DateFormat
 import java.util.Date
-
 
 /**
  * Full-screen settings route opened from the gear in the Top App Bar (Back closes it).

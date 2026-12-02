@@ -18,6 +18,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sonopulse.echoguide.core.data.AppLanguage
+import com.sonopulse.echoguide.core.data.SettingsRepository
+import com.sonopulse.echoguide.core.media.LocalVideoSurfaceEnabled
+import com.sonopulse.echoguide.core.ui.EchoScopeTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -44,7 +48,7 @@ class AppNavigationTest {
 
     private fun launch(language: AppLanguage) {
         kotlinx.coroutines.runBlocking {
-            com.sonopulse.echoguide.features.settings.SettingsRepository(ApplicationProvider.getApplicationContext()).setLanguage(language)
+            com.sonopulse.echoguide.core.data.SettingsRepository(ApplicationProvider.getApplicationContext()).setLanguage(language)
         }
         compose.mainClock.autoAdvance = false
         compose.setContent {

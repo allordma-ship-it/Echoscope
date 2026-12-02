@@ -1,17 +1,18 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.core.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.unit.em
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.em
+import com.sonopulse.echoguide.core.data.AppLanguage
 
 /** Material 3 colour scheme derived from the semantic tokens (no hex codes here). */
 private fun colorSchemeOf(c: EchoColors) = if (c.isDark) darkSchemeOf(c) else lightSchemeOf(c)

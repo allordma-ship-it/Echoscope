@@ -1,5 +1,12 @@
 package com.sonopulse.echoguide
 
+import com.sonopulse.echoguide.core.data.EcgTiming
+import com.sonopulse.echoguide.core.data.StepPhase
+import com.sonopulse.echoguide.features.cockpit.beatsFor
+import com.sonopulse.echoguide.features.cockpit.ecgAmplitude
+import com.sonopulse.echoguide.features.cockpit.ecgPositionAt
+import com.sonopulse.echoguide.features.cockpit.phaseJumpTarget
+import com.sonopulse.echoguide.features.cockpit.scrubSnap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

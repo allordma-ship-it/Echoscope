@@ -1,4 +1,4 @@
-package com.sonopulse.echoguide
+package com.sonopulse.echoguide.features.calculators
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -49,6 +49,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.sonopulse.echoguide.R
+import com.sonopulse.echoguide.core.ui.EchoCaution
+import com.sonopulse.echoguide.core.ui.EchoCritical
+import com.sonopulse.echoguide.core.ui.EchoNormal
+import com.sonopulse.echoguide.core.ui.EchoNumberField
+import com.sonopulse.echoguide.core.ui.ltr
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.pow

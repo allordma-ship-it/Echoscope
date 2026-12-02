@@ -23,6 +23,24 @@ Arabic (RTL). Package `com.sonopulse.echoguide`, minSdk 26, targetSdk 35.
 - **Global offline search** across views, steps, normal values, valves, pathology and calculators.
 - **Reference values** and guideline sources; light / dark theme; works fully offline.
 
+## Code structure
+
+`app/src/main/java/com/sonopulse/echoguide/`:
+
+| Package | Contents |
+| --- | --- |
+| `MainActivity.kt` | Entry point, navigation scaffold, search / quiz / pathology overlays |
+| `core/data` | Protocol models and loading (`DataLayer`), DataStore settings, persistent checklists |
+| `core/media` | The shared ExoPlayer (`rememberEchoPlayer`), loop state, media registry and image loader |
+| `core/ui` | Theme and colours, logo, number field, zoomable SVG, full-screen dialog |
+| `features/cockpit` | View cockpit (`ViewCockpit`, stage, diagram, deck, reference panels), calipers, ECG, console, guided exam, measurement quiz |
+| `features/valves` | Valve assessment and spectral traces |
+| `features/calculators` | Echo calculators and pediatric Z-scores |
+| `features/pathology` | Pathology gallery and compare-with-normal |
+| `features/quiz` | Spot quiz |
+| `features/search` | Offline search index and dialog |
+| `features/settings` | Settings screen and view model |
+
 ## Build and test
 
 Requires JDK 17 (the Android SDK is resolved through `local.properties` / `ANDROID_HOME`).
