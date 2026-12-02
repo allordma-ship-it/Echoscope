@@ -34,7 +34,6 @@
     <string name="zscore_disclaimer">نموذج تعليمي تقديري (المتوسط = a·BSA^b). تحقّق دائماً من المخططات المرجعية المعتمدة في مؤسستك قبل أي قرار سريري.</string>
     <string name="zscore_hint">أدخل الوزن والطول والقيمة المقاسة للحساب.</string>
     <string name="checklist_progress">قائمة التحقق: %1$d / %2$d</string>
-    <string name="language_label">اللغة</string>
     <plurals name="views_count">
         <item quantity="zero">لا مقاطع</item>
         <item quantity="one">مقطع واحد</item>
@@ -83,17 +82,12 @@
     <string name="phase_ed_hint">نهاية الانبساط · موجة R</string>
     <string name="phase_es_hint">نهاية الانقباض · نهاية T</string>
     <string name="player_real_credit">مقطع إيكو حقيقي · %1$s · %2$s · %3$s</string>
-    <string name="about_title">حول EchoScope</string>
-    <string name="about_version">الإصدار %1$s</string>
     <string name="about_illustrations_title">الرسوم التشريحية</string>
     <string name="about_illustrations_credit">الرسوم التشريحية مقتبسة ومعدَّلة عن Patrick J. Lynch (CC-BY 2.5)</string>
     <string name="about_illustrations_detail">Patrick J. Lynch، رسّام طبي؛ C. Carl Jaffe, MD، طبيب قلب (جامعة Yale). الترخيص: creativecommons.org/licenses/by/2.5. التعديل: استُبدلت الخلفية الشفافة ببطاقة رمادية فاتحة لتصبح كل التسميات مقروءة.</string>
     <string name="about_clips_title">مقاطع الإيكو</string>
-    <string name="about_clips_credit">المقاطع الحقيقية (القمي الرباعي، الثنائي/الثلاثي، المحور القصير عند العضلات الحليمية، قوس الأبهر): CardioNetworks ECHOpedia، قسم تخطيط صدى القلب AMC، عبر Wikimedia Commons، ترخيص CC BY-SA 3.0. باقي المقاطع محاكاة ولا تحتوي بيانات مرضى.</string>
     <string name="about_reference_title">صور الإيكو المرجعية</string>
     <string name="about_reference_credit">صورتا الأجوف السفلي/العلوي وقوس الأبهر الموسومتان قُدّمتا لهذا التطبيق؛ المصدر الأصلي والترخيص بحاجة إلى تأكيد.</string>
-    <string name="about_disclaimer_title">تنبيه</string>
-    <string name="about_disclaimer">للتعليم فقط. ليس جهازاً طبياً؛ تحقّق دائماً من القيم مع الإرشادات الحالية ومعايير المختبر المحلي.</string>
     <string name="about_close">إغلاق</string>
     <string name="cockpit_tab_steps">الإرشاد</string>
     <string name="cockpit_tab_console">لوحة الجهاز</string>
@@ -103,7 +97,6 @@
     <string name="cockpit_reference">القيم الطبيعية</string>
     <string name="cockpit_tips">نصائح التحسين</string>
     <string name="badge_simulated">محاكاة</string>
-    <string name="about_this_view">هذا المقطع: %1$s</string>
     <string name="ecg_nominal">هذا المقطع بلا تخطيط قلب مسجّل – علامات ED/ES تتبع إيقاعاً افتراضياً.</string>
 
     <!-- Measurement steps: frozen phase & caliper overlay -->
@@ -123,7 +116,6 @@
     <string name="about_echoorg_title">صور المسبار والرسوم والتسجيلات النموذجية</string>
     <string name="about_echoorg_credit">Echocardiographer.org – Atif Qasim, MD MSCE (www.echocardiographer.org)</string>
     <string name="about_echoorg_detail">مستخدمة بإذن المؤلف بالاستخدام المجاني مع ذكر المصدر. الصور مصغّرة دون أي تعديل آخر.</string>
-    <string name="about_view_gallery">صور مرجعية: %1$d · %2$s</string>
     <string name="nav_valves">الصمامات</string>
     <string name="valve_section_views">المقاطع</string>
     <string name="valve_section_morphology">الشكل ثنائي الأبعاد</string>

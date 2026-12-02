@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -60,7 +61,7 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
     if (cases.isEmpty()) return
     var selectedId by rememberSaveable(cases.map { it.id }.joinToString()) { mutableStateOf(cases.first().id) }
     val case = cases.firstOrNull { it.id == selectedId } ?: cases.first()
-    var imageIndex by rememberSaveable(case.id) { mutableStateOf(0) }
+    var imageIndex by rememberSaveable(case.id) { mutableIntStateOf(0) }
     val uri = LocalUriHandler.current
     val context = LocalContext.current
     val imageLoader = remember(context) { EchoImages.loader(context) }
@@ -94,11 +95,13 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
         val media = case.media
         val index = imageIndex.coerceIn(0, (media.size - 1).coerceAtLeast(0))
         val item = media.getOrNull(index)
-        // One player for every loop of every case (a single hardware decoder), paused while a still is shown.
-        val player = rememberEchoPlayer()
+        // One player for every loop of every case (a single hardware decoder), paused while a still is
+        // shown; none at all when the cases have stills only.
+        val hasLoops = remember(cases) { cases.any { c -> c.media.any { it.isLoop } } }
+        val player = if (hasLoops) rememberEchoPlayer() else null
         val showsLoop = item?.isLoop == true
         LaunchedEffect(player, showsLoop) {
-            if (!showsLoop) player.pause()
+            if (!showsLoop) player?.pause()
         }
         if (item != null) {
             // Imaging keeps its left-to-right orientation in Arabic.
@@ -110,7 +113,7 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color.Black)
                 ) {
-                    if (item.isLoop) {
+                    if (item.isLoop && player != null) {
                         val loop = rememberLoopState(player, item.asset)
                         LoopBox(player, loop, item.asset, attached = true, modifier = Modifier.matchParentSize())
                     } else {

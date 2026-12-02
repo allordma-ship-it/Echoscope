@@ -195,7 +195,8 @@ fun ViewCockpit(
             // columns filling the whole screen – large video + diagram with the ECG on the left, the
             // steps / console / timing deck on the right.
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                val wide = maxWidth >= 600.dp
+                // Two columns on tablets; phones in landscape (low height) keep the single column.
+                val wide = maxWidth >= 600.dp && maxHeight >= 480.dp
                 val stage: @Composable (Modifier) -> Unit = { stageModifier ->
                     SplitStage(
                     view = view,

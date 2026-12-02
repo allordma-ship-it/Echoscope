@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_tagline">Offline-Leitfaden für das TTE-Protokoll</string>
-    <string name="language_label">Sprache</string>
     <string name="nav_protocol">Schnitte</string>
     <string name="nav_zscore">Rechner</string>
     <string name="section_windows">Schallfenster</string>
@@ -75,17 +74,12 @@
     <string name="phase_ed_hint">Enddiastole · R-Zacke</string>
     <string name="phase_es_hint">Endsystole · T-Ende</string>
     <string name="player_real_credit">Echter Echo-Clip · %1$s · %2$s · %3$s</string>
-    <string name="about_title">Über EchoScope</string>
-    <string name="about_version">Version %1$s</string>
     <string name="about_illustrations_title">Anatomische Illustrationen</string>
     <string name="about_illustrations_credit">Anatomische Illustrationen bearbeitet nach Patrick J. Lynch (CC-BY 2.5)</string>
     <string name="about_illustrations_detail">Patrick J. Lynch, medizinischer Illustrator; C. Carl Jaffe, MD, Kardiologe (Yale University). Lizenz: creativecommons.org/licenses/by/2.5. Bearbeitet: transparenter Hintergrund durch eine hellgraue Karte ersetzt, damit alle Beschriftungen lesbar sind.</string>
     <string name="about_clips_title">Echo-Cine-Loops</string>
-    <string name="about_clips_credit">Echte Clips (4K, 2K/3K, PSAX Papillarmuskel, suprasternaler Bogen): CardioNetworks ECHOpedia, Dept. of Echocardiography AMC, über Wikimedia Commons, CC BY-SA 3.0. Alle anderen Loops sind simuliert und enthalten keine Patientendaten.</string>
     <string name="about_reference_title">Ultraschall-Referenzbilder</string>
     <string name="about_reference_credit">Die beschrifteten Referenzbilder zu VCI/VCS und suprasternalem Bogen wurden für diese App bereitgestellt; Originalquelle und Lizenz sind noch zu klären.</string>
-    <string name="about_disclaimer_title">Hinweis</string>
-    <string name="about_disclaimer">Nur zu Lehrzwecken. Kein Medizinprodukt; Werte immer mit aktuellen Leitlinien und lokalen Laborstandards abgleichen.</string>
     <string name="about_close">Schließen</string>
     <string name="cockpit_tab_steps">Anleitung</string>
     <string name="cockpit_tab_console">Gerät / Console</string>
@@ -95,7 +89,6 @@
     <string name="cockpit_reference">Normwerte</string>
     <string name="cockpit_tips">Optimierungstipps</string>
     <string name="badge_simulated">SIM</string>
-    <string name="about_this_view">Dieser Schnitt: %1$s</string>
     <string name="ecg_nominal">Dieser Clip enthält kein EKG – die ED/ES-Marker folgen einem nominellen Rhythmus.</string>
 
     <!-- Measurement steps: frozen phase & caliper overlay -->
@@ -115,7 +108,6 @@
     <string name="about_echoorg_title">Schallkopf-Fotos, Zeichnungen &amp; Beispielaufnahmen</string>
     <string name="about_echoorg_credit">Echocardiographer.org – Atif Qasim, MD MSCE (www.echocardiographer.org)</string>
     <string name="about_echoorg_detail">Genutzt mit der Erlaubnis des Autors zur freien Wiederverwendung mit Quellenangabe. Bilder verkleinert, sonst unverändert.</string>
-    <string name="about_view_gallery">Referenzbilder: %1$d · %2$s</string>
     <string name="nav_valves">Herzklappen</string>
     <string name="valve_section_views">Schnitte</string>
     <string name="valve_section_morphology">2D-Morphologie</string>
