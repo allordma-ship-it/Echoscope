@@ -90,4 +90,18 @@ class GlobalSearchTest {
             "mitral" in text || "stenos" in text || r.category == SearchCategory.CALCULATOR
         })
     }
+
+    @Test
+    fun findsPediatricReferencesPathologyFindingsAndFiltersByCategory() {
+        // Pediatric reference measurements are indexed alongside adult ones
+        assertTrue(search("pediatric").any { it.category == SearchCategory.REFERENCE })
+        assertTrue(search("أطفال").any { it.category == SearchCategory.REFERENCE })
+        // Pathology cases match localized group names and clinical findings
+        assertTrue(search("التامور").any { it.category == SearchCategory.PATHOLOGY })
+        assertTrue(search("tamponade").any { it.category == SearchCategory.PATHOLOGY })
+        // Category filter restricts results strictly to the chosen category
+        val onlyCalcs = searchIndex(index, "mitral", category = SearchCategory.CALCULATOR)
+        assertTrue(onlyCalcs.isNotEmpty())
+        assertTrue(onlyCalcs.all { it.category == SearchCategory.CALCULATOR })
+    }
 }
