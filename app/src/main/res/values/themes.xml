@@ -9,4 +9,12 @@
         <item name="android:navigationBarColor">@color/echo_background</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+
+    <!-- Launch theme (androidx core-splashscreen): app icon on the app background until the stored
+         settings (language, theme) are loaded, then Theme.EchoScope. -->
+    <style name="Theme.EchoScope.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/echo_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.EchoScope</item>
+    </style>
 </resources>

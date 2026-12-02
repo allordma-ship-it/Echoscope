@@ -1179,7 +1179,8 @@
                 },
                 "normal": {
                   "en": "≤ 0.42",
-                  "de": "≤ 0,42"
+                  "de": "≤ 0,42",
+                  "ar": "≤ 0.42"
                 },
                 "note": {
                   "en": "RWT = 2 × LVPWd / LVIDd"
@@ -2627,7 +2628,8 @@
                 },
                 "normal": {
                   "en": "≈ 1.0",
-                  "de": "≈ 1,0"
+                  "de": "≈ 1,0",
+                  "ar": "≈ 1.0"
                 },
                 "note": {
                   "en": "> 1.0 in diastole → RV volume overload; > 1.0 in systole → RV pressure overload",
@@ -4233,7 +4235,8 @@
                 },
                 "normal": {
                   "en": "> 0.5",
-                  "de": "> 0,5"
+                  "de": "> 0,5",
+                  "ar": "> 0.5"
                 },
                 "note": {
                   "en": "VTI(LVOT) / VTI(AV); < 0.25 severe AS",
@@ -6427,17 +6430,17 @@
               "mild": {
                 "en": "< 20 mmHg",
                 "de": "< 20 mmHg",
-                "ar": "< 20 mmHg"
+                "ar": "< 20 ملم زئبق"
               },
               "moderate": {
                 "en": "20–40 mmHg",
                 "de": "20–40 mmHg",
-                "ar": "20–40 mmHg"
+                "ar": "20–40 ملم زئبق"
               },
               "severe": {
                 "en": "≥ 40 mmHg",
                 "de": "≥ 40 mmHg",
-                "ar": "≥ 40 mmHg"
+                "ar": "≥ 40 ملم زئبق"
               }
             },
             {
@@ -7234,17 +7237,17 @@
               "mild": {
                 "en": "< 5 mmHg",
                 "de": "< 5 mmHg",
-                "ar": "< 5 mmHg"
+                "ar": "< 5 ملم زئبق"
               },
               "moderate": {
                 "en": "5–10 mmHg",
                 "de": "5–10 mmHg",
-                "ar": "5–10 mmHg"
+                "ar": "5–10 ملم زئبق"
               },
               "severe": {
                 "en": "> 10 mmHg",
                 "de": "> 10 mmHg",
-                "ar": "> 10 mmHg"
+                "ar": "> 10 ملم زئبق"
               }
             },
             {
@@ -7256,17 +7259,17 @@
               "mild": {
                 "en": "< 30 mmHg",
                 "de": "< 30 mmHg",
-                "ar": "< 30 mmHg"
+                "ar": "< 30 ملم زئبق"
               },
               "moderate": {
                 "en": "30–50 mmHg",
                 "de": "30–50 mmHg",
-                "ar": "30–50 mmHg"
+                "ar": "30–50 ملم زئبق"
               },
               "severe": {
                 "en": "> 50 mmHg",
                 "de": "> 50 mmHg",
-                "ar": "> 50 mmHg"
+                "ar": "> 50 ملم زئبق"
               }
             }
           ],
@@ -7829,7 +7832,7 @@
           "value": {
             "en": "< 35 mmHg",
             "de": "< 35 mmHg",
-            "ar": "< 35 mmHg"
+            "ar": "< 35 ملم زئبق"
           }
         },
         {
@@ -8015,7 +8018,7 @@
               "severe": {
                 "en": "≥ 5 mmHg",
                 "de": "≥ 5 mmHg",
-                "ar": "≥ 5 mmHg"
+                "ar": "≥ 5 ملم زئبق"
               }
             },
             {
@@ -8442,17 +8445,17 @@
               "mild": {
                 "en": "< 36 mmHg",
                 "de": "< 36 mmHg",
-                "ar": "< 36 mmHg"
+                "ar": "< 36 ملم زئبق"
               },
               "moderate": {
                 "en": "36–64 mmHg",
                 "de": "36–64 mmHg",
-                "ar": "36–64 mmHg"
+                "ar": "36–64 ملم زئبق"
               },
               "severe": {
                 "en": "> 64 mmHg",
                 "de": "> 64 mmHg",
-                "ar": "> 64 mmHg"
+                "ar": "> 64 ملم زئبق"
               }
             }
           ]

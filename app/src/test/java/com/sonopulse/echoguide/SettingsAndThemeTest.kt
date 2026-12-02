@@ -174,21 +174,46 @@ class SettingsAndThemeTest {
     }
 
     @Test
-    fun settingsDataStoreKeepsTheCaliperChoice() {
+    fun legacyPreferencesMigrateIntoDataStore() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        // 1.x state in the shared "echoscope_prefs": a language (migrated) and the caliper switch (must stay).
+        // 1.x state in "echoscope_prefs": the language and the caliper switch (both carried over).
         context.getSharedPreferences("echoscope_prefs", android.content.Context.MODE_PRIVATE)
-            .edit().putString("app_language", "de").commit()
-        CaliperPreferences.save(context, false)
-        val repository = SettingsRepository(context)
+            .edit().putString("app_language", "de").putBoolean("caliper_overlay", false).commit()
+        // A fresh store with the app's migrations (the process-wide store may already be initialised).
+        val file = java.io.File(context.filesDir, "migration_test.preferences_pb").apply { delete() }
+        val store = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
+            migrations = com.sonopulse.echoguide.features.settings.settingsMigrations(context),
+            scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()),
+            produceFile = { file }
+        )
+        val migrated = runBlocking { store.data.first() }
+        assertEquals("de", migrated[androidx.datastore.preferences.core.stringPreferencesKey("app_language")])
+        assertEquals(false, migrated[androidx.datastore.preferences.core.booleanPreferencesKey("caliper_overlay")])
+    }
+
+    @Test
+    fun caliperChoiceAndChecklistsPersist() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         runBlocking {
-            repository.settings.first()                       // DataStore initialisation runs the migration
-            repository.setThemeMode(ThemeMode.DARK)
-            repository.setDatabaseVerified(1L, "test")
-            assertEquals(ThemeMode.DARK, repository.settings.first().themeMode)
+            val repository = SettingsRepository(context)
+            repository.setCaliperOverlay(false)
+            assertFalse(SettingsRepository(context).settings.first().caliperOverlay)   // new instance, same store
+            repository.setCaliperOverlay(true)
+            assertTrue(repository.settings.first().caliperOverlay)
+
+            repository.clearChecklist("")
+            val plax = ChecklistKeys.view("plax_standard")
+            val aortic = ChecklistKeys.valve("aortic")
+            repository.setChecked("${plax}0", true)
+            repository.setChecked("${plax}3", true)
+            repository.setChecked("${aortic}1#2", true)
+            repository.setChecked("${plax}3", false)
+            assertEquals(setOf("${plax}0", "${aortic}1#2"), SettingsRepository(context).checklist.first())
+            // Reset clears one view only
+            repository.clearChecklist(plax)
+            assertEquals(setOf("${aortic}1#2"), repository.checklist.first())
+            repository.clearChecklist("")
         }
-        assertFalse("caliper OFF must survive the DataStore migration", CaliperPreferences.load(context))
-        assertTrue(context.getSharedPreferences("echoscope_prefs", android.content.Context.MODE_PRIVATE).contains("caliper_overlay"))
     }
 
     @Test
@@ -203,5 +228,23 @@ class SettingsAndThemeTest {
         assertTrue(images.containsAll(protocol.valves.flatMap { v -> v.measurements.mapNotNull { it.trace?.asset } }))
         val missing = (loops + images).map { MediaRegistry.resolve(it) }.filterNot { EchoRepository.assetExists(context, it) }
         assertEquals(emptyList<String>(), missing)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h900dp-xxhdpi")
+    fun diastologyCalculatorArabic() {
+        compose.setContent {
+            EchoScopeTheme(colors = DarkEchoColors, language = AppLanguage.AR) {
+                LocalizedRoot(AppLanguage.AR) {
+                    ClinicalCalculatorsScreen(AppLanguage.AR, Modifier.fillMaxSize(), initial = EchoCalculator.DIASTOLE)
+                }
+            }
+        }
+        compose.waitForIdle()
+        // LVEF toggle and resource strings in Arabic
+        compose.onNodeWithText("LVEF طبيعي").assertExists()
+        compose.onNodeWithText("الوظيفة الانبساطية (ASE/EACVI 2016)").assertExists()
+        System.setProperty("roborazzi.test.record", "true")
+        compose.onRoot().captureRoboImage("build/cockpit-screens/calc_diastole_ar.png")
     }
 }

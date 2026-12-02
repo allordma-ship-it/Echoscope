@@ -97,4 +97,18 @@ class EchoCalcTest {
         assertEquals(2, dysfunction.grade)
         assertEquals(true, dysfunction.gradedByAlgorithmB)
     }
+
+    @Test
+    fun numberFieldRejectsASecondDecimalSeparator() {
+        assertEquals(true, acceptNumberInput("2.5"))
+        assertEquals(true, acceptNumberInput("2,"))
+        assertEquals(true, acceptNumberInput("\u0662\u066B\u0665"))          // ٢٫٥
+        assertEquals(true, acceptNumberInput("\u06F2\u06F5"))                 // ۲۵
+        assertEquals(false, acceptNumberInput("2..5"))
+        assertEquals(false, acceptNumberInput("2.5,1"))
+        assertEquals(false, acceptNumberInput("\u0662\u066B\u0665."))
+        assertEquals(false, acceptNumberInput("2a"))
+        assertEquals(false, acceptNumberInput("-2"))
+        assertEquals(false, acceptNumberInput("12345678"))                    // more than 7 characters
+    }
 }

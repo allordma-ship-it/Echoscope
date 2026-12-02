@@ -1,0 +1,46 @@
+package com.sonopulse.echoguide
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+
+/** Decimal separators the number fields accept: '.', ',' and the Arabic decimal separator '٫'. */
+private fun Char.isDecimalSeparator() = this == '.' || this == ',' || this == '٫'
+
+/**
+ * Input filter of [EchoNumberField]: digits in any script (Western, Arabic-Indic ٠–٩, Eastern
+ * Arabic / Persian ۰–۹; converted later by [normalizeNumberInput]) and at most ONE decimal
+ * separator, so "2..5" or "2.5,1" are rejected while typing instead of showing an error.
+ */
+internal fun acceptNumberInput(input: String, maxLength: Int = 7): Boolean =
+    input.length <= maxLength &&
+        input.all { it.isDigit() || it.isDecimalSeparator() } &&
+        input.count { it.isDecimalSeparator() } <= 1
+
+/** The one numeric input of the app (calculators and Z-scores): decimal keyboard, filtered input. */
+@Composable
+fun EchoNumberField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    isError: Boolean,
+    imeAction: ImeAction = ImeAction.Next,
+    modifier: Modifier = Modifier.fillMaxWidth()
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { input -> if (acceptNumberInput(input)) onValueChange(input) },
+        label = { Text(label, maxLines = 1) },
+        singleLine = true,
+        isError = isError,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
+        modifier = modifier.padding(vertical = 3.dp)
+    )
+}

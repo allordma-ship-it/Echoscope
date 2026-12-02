@@ -66,6 +66,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { repository.setLanguage(language) }
     }
 
+    fun setCaliperOverlay(enabled: Boolean) {
+        viewModelScope.launch { repository.setCaliperOverlay(enabled) }
+    }
+
     /** Parses the protocol and checks that every loop, drawing and case it references is bundled. */
     fun verifyDatabase() {
         database.value = DatabaseStatus.Checking

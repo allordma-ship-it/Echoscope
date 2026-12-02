@@ -1,5 +1,8 @@
 package com.sonopulse.echoguide
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -176,12 +179,12 @@ object EchoCalc {
 // ---------------------------------------------------------------------------------------------
 
 /** Calculator tabs; the step chips in the cockpit open the matching one. */
-enum class EchoCalculator(val label: LocalizedText) {
-    ZSCORE(LocalizedText("Z-Score", "Z-Score", "Z-Score")),
-    AVA(LocalizedText("AVA (continuity)", "KÖF (Kontinuität)", "مساحة الأبهري")),
-    RVSP(LocalizedText("sPAP / RVSP", "sPAP / RVSP", "ضغط الرئوي")),
-    DIASTOLE(LocalizedText("Diastology", "Diastologie", "الوظيفة الانبساطية")),
-    MVA(LocalizedText("MVA (PHT)", "MÖF (PHT)", "مساحة التاجي"));
+enum class EchoCalculator(@StringRes val labelRes: Int) {
+    ZSCORE(R.string.calc_tab_zscore),
+    AVA(R.string.calc_tab_ava),
+    RVSP(R.string.calc_tab_rvsp),
+    DIASTOLE(R.string.calc_tab_diastole),
+    MVA(R.string.calc_tab_mva);
 }
 
 /** Calculator a guided step links to (by its caliper / Doppler label), if any. */
@@ -195,7 +198,6 @@ fun calculatorForStep(step: GuideStep?): EchoCalculator? {
     }
 }
 
-private fun t(en: String, de: String, ar: String) = LocalizedText(en, de, ar)
 
 private fun Double.f(decimals: Int): String = String.format(Locale.US, "%.${decimals}f", this)
 
@@ -224,7 +226,7 @@ fun ClinicalCalculatorsScreen(language: AppLanguage, modifier: Modifier = Modifi
                 FilterChip(
                     selected = c == tab,
                     onClick = { tabName = c.name },
-                    label = { Text(c.label.get(language), fontSize = 13.sp) },
+                    label = { Text(stringResource(c.labelRes), fontSize = 13.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = EchoPrimaryFill,
                         selectedLabelColor = Color.White
@@ -254,9 +256,7 @@ fun CalculatorBody(calculator: EchoCalculator, language: AppLanguage, modifier: 
             EchoCalculator.ZSCORE -> ZScoreCalculatorScreen()
         }
         Text(
-            t("Orientation aid only – interpret with the full study and current guidelines (ASE/EACVI, ESC).",
-                "Nur Orientierungshilfe – Bewertung immer im Gesamtbefund und nach aktuellen Leitlinien (ASE/EACVI, ESC).",
-                "أداة مساعدة فقط – يُفسَّر ضمن الفحص الكامل ووفق الإرشادات الحالية (ASE/EACVI, ESC).").get(language),
+            stringResource(R.string.calc_orientation_aid_only_interpret_with),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -269,32 +269,30 @@ private fun AvaCalculator(language: AppLanguage) {
     var d by rememberSaveable { mutableStateOf("") }
     var lvot by rememberSaveable { mutableStateOf("") }
     var av by rememberSaveable { mutableStateOf("") }
-    CalcTitle(t("Aortic valve area – continuity equation", "Aortenklappenöffnungsfläche – Kontinuitätsgleichung", "مساحة الصمام الأبهري – معادلة الاستمرارية"), language,
+    CalcTitle(stringResource(R.string.calc_aortic_valve_area_continuity_equation), language,
         "SV = π·(D/2)²·VTI(LVOT)   ·   AVA = SV / VTI(AV)")
     EchoCard {
-        CalcField(d, { d = it }, t("LVOT diameter (cm)", "LVOT-Durchmesser (cm)", "قطر LVOT (سم)").get(language), d.isNotBlank() && d.num()?.takeIf { it in 1.0..4.0 } == null)
-        CalcField(lvot, { lvot = it }, "LVOT VTI (cm)", lvot.isNotBlank() && lvot.num() == null)
-        CalcField(av, { av = it }, "AV VTI (cm)", av.isNotBlank() && av.num() == null, ImeAction.Done)
+        EchoNumberField(d, { d = it }, stringResource(R.string.calc_lvot_diameter_cm), d.isNotBlank() && d.num()?.takeIf { it in 1.0..4.0 } == null)
+        EchoNumberField(lvot, { lvot = it }, "LVOT VTI (cm)", lvot.isNotBlank() && lvot.num() == null)
+        EchoNumberField(av, { av = it }, "AV VTI (cm)", av.isNotBlank() && av.num() == null, ImeAction.Done)
     }
     val dv = d.num()?.takeIf { it in 1.0..4.0 }
     val lv = lvot.num()
     val avv = av.num()
     EchoCard {
         if (dv == null || lv == null || avv == null) {
-            Hint(t("Enter LVOT diameter (PLAX, mid-systole), LVOT VTI (PW, A5C) and AV VTI (CW).",
-                "LVOT-Durchmesser (PLAX, Mesosystole), LVOT-VTI (PW, A5K) und AV-VTI (CW) eingeben.",
-                "أدخل قطر LVOT (PLAX، منتصف الانقباض) وVTI في LVOT (PW) وVTI الأبهري (CW)."), language)
+            Hint(stringResource(R.string.calc_enter_lvot_diameter_plax_mid), language)
         } else {
             val r = EchoCalc.continuity(dv, lv, avv)
-            Row2(t("LVOT area", "LVOT-Fläche", "مساحة LVOT").get(language), "${r.lvotAreaCm2.f(2)} cm²")
-            Row2(t("Stroke volume (SV)", "Schlagvolumen (SV)", "حجم الضربة (SV)").get(language), "${r.strokeVolumeMl.f(0)} ml")
+            Row2(stringResource(R.string.calc_lvot_area), "${r.lvotAreaCm2.f(2)} cm²")
+            Row2(stringResource(R.string.calc_stroke_volume_sv), "${r.strokeVolumeMl.f(0)} ml")
             Row2("DVI (VTI LVOT / AV)", r.dvi.f(2) + if (r.dvi < 0.25) "  (< 0.25)" else "")
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             BigResult("AVA", "${r.avaCm2.f(2)} cm²", r.severity, when (r.severity) {
-                Severity.NORMAL -> t("Normal (> 2.0 cm²)", "Normal (> 2,0 cm²)", "طبيعي (> 2.0 سم²)")
-                Severity.MILD -> t("Mild stenosis (1.5–2.0 cm²)", "Leichte Stenose (1,5–2,0 cm²)", "تضيق خفيف (1.5–2.0 سم²)")
-                Severity.MODERATE -> t("Moderate stenosis (1.0–1.5 cm²)", "Mittelgradige Stenose (1,0–1,5 cm²)", "تضيق متوسط (1.0–1.5 سم²)")
-                else -> t("Severe stenosis (< 1.0 cm²)", "Schwere Stenose (< 1,0 cm²)", "تضيق شديد (< 1.0 سم²)")
+                Severity.NORMAL -> stringResource(R.string.calc_normal_2_0_cm)
+                Severity.MILD -> stringResource(R.string.calc_mild_stenosis_1_5_2)
+                Severity.MODERATE -> stringResource(R.string.calc_moderate_stenosis_1_0_1)
+                else -> stringResource(R.string.calc_severe_stenosis_1_0_cm)
             }, language)
         }
     }
@@ -305,13 +303,13 @@ private fun RvspCalculator(language: AppLanguage) {
     var v by rememberSaveable { mutableStateOf("") }
     var ivc by rememberSaveable { mutableStateOf("") }
     var collapse by rememberSaveable { mutableStateOf("") }
-    CalcTitle(t("Systolic PA pressure (sPAP / RVSP)", "Systolischer PA-Druck (sPAP / RVSP)", "الضغط الانقباضي للشريان الرئوي"), language,
+    CalcTitle(stringResource(R.string.calc_systolic_pa_pressure_spap_rvsp), language,
         "RVSP = 4 · (TR Vmax)² + RAP")
     EchoCard {
-        CalcField(v, { v = it }, "TR Vmax (m/s)", v.isNotBlank() && v.num()?.takeIf { it <= 7 } == null)
-        CalcField(ivc, { ivc = it }, t("IVC diameter (cm)", "VCI-Durchmesser (cm)", "قطر الوريد الأجوف (سم)").get(language),
+        EchoNumberField(v, { v = it }, "TR Vmax (m/s)", v.isNotBlank() && v.num()?.takeIf { it <= 7 } == null)
+        EchoNumberField(ivc, { ivc = it }, stringResource(R.string.calc_ivc_diameter_cm),
             ivc.isNotBlank() && ivc.num() == null)
-        CalcField(collapse, { collapse = it }, t("IVC collapse on sniff (%)", "VCI-Kollaps beim Schnüffeln (%)", "انخماص الوريد الأجوف (%)").get(language),
+        EchoNumberField(collapse, { collapse = it }, stringResource(R.string.calc_ivc_collapse_on_sniff),
             collapse.isNotBlank() && normalizeNumberInput(collapse).trim().toDoubleOrNull()?.takeIf { it in 0.0..100.0 } == null, ImeAction.Done)
     }
     val vv = v.num()?.takeIf { it <= 7 }
@@ -319,18 +317,16 @@ private fun RvspCalculator(language: AppLanguage) {
     val c = normalizeNumberInput(collapse).trim().toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
     EchoCard {
         if (vv == null || iv == null || c == null) {
-            Hint(t("Enter TR Vmax (CW, A4C / PSAX) and IVC diameter with its collapse (subcostal). RAP: 3 / 8 / 15 mmHg.",
-                "TR-Vmax (CW, A4K / PSAX) sowie VCI-Durchmesser und Kollaps (subkostal) eingeben. ZVD: 3 / 8 / 15 mmHg.",
-                "أدخل سرعة TR القصوى (CW) وقطر الوريد الأجوف ونسبة انخماصه. RAP: 3 / 8 / 15 ملم زئبق."), language)
+            Hint(stringResource(R.string.calc_enter_tr_vmax_cw_a4c), language)
         } else {
             val r = EchoCalc.rvsp(vv, iv, c)
-            Row2(t("RAP / ZVD (estimated)", "ZVD / RAP (geschätzt)", "ضغط الأذين الأيمن (تقديري)").get(language), "${r.rapMmHg} mmHg")
+            Row2(stringResource(R.string.calc_rap_zvd_estimated), "${r.rapMmHg} mmHg")
             Row2("4·V² (RV–RA)", "${r.gradientMmHg.f(0)} mmHg")
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             BigResult("sPAP", "${r.rvspMmHg.f(0)} mmHg", r.phProbability, when (r.phProbability) {
-                Severity.NORMAL -> t("TR Vmax ≤ 2.8 m/s: low echo probability of PH", "TR-Vmax ≤ 2,8 m/s: niedrige echokardiographische PH-Wahrscheinlichkeit", "TR ≤ 2.8 م/ث: احتمال منخفض لارتفاع الضغط الرئوي")
-                Severity.MODERATE -> t("TR Vmax 2.9–3.4 m/s: intermediate probability of PH", "TR-Vmax 2,9–3,4 m/s: intermediäre PH-Wahrscheinlichkeit", "TR 2.9–3.4 م/ث: احتمال متوسط")
-                else -> t("TR Vmax > 3.4 m/s: high probability of PH", "TR-Vmax > 3,4 m/s: hohe PH-Wahrscheinlichkeit", "TR > 3.4 م/ث: احتمال مرتفع")
+                Severity.NORMAL -> stringResource(R.string.calc_tr_vmax_2_8_m)
+                Severity.MODERATE -> stringResource(R.string.calc_tr_vmax_2_9_3)
+                else -> stringResource(R.string.calc_tr_vmax_3_4_m)
             }, language)
         }
     }
@@ -345,35 +341,35 @@ private fun DiastoleCalculator(language: AppLanguage) {
     var tr by rememberSaveable { mutableStateOf("") }
     var lavi by rememberSaveable { mutableStateOf("") }
     var normalLvef by rememberSaveable { mutableStateOf(true) }
-    CalcTitle(t("Diastolic function (ASE/EACVI 2016)", "Diastolische Funktion (ASE/EACVI 2016)", "الوظيفة الانبساطية (ASE/EACVI 2016)"), language,
+    CalcTitle(stringResource(R.string.calc_diastolic_function_ase_eacvi_2016), language,
         "E/A · E/e' avg = E / ((e' sept + e' lat) / 2)")
     EchoCard {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = normalLvef,
                 onClick = { normalLvef = true },
-                label = { Text(t("Normal LVEF", "Normale LVEF", "LVEF طبيعي").get(language)) },
+                label = { Text(stringResource(R.string.calc_normal_lvef)) },
                 modifier = Modifier.weight(1f)
             )
             FilterChip(
                 selected = !normalLvef,
                 onClick = { normalLvef = false },
-                label = { Text(t("Reduced LVEF / myocardial disease", "Reduzierte LVEF / Myokarderkrankung", "LVEF منخفض / مرض عضلي قلبي").get(language), maxLines = 2) },
+                label = { Text(stringResource(R.string.calc_reduced_lvef_myocardial_disease), maxLines = 2) },
                 modifier = Modifier.weight(1f)
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CalcField(e, { e = it }, "E (cm/s)", e.isNotBlank() && e.num() == null, modifier = Modifier.weight(1f))
-            CalcField(a, { a = it }, "A (cm/s)", a.isNotBlank() && a.num() == null, modifier = Modifier.weight(1f))
+            EchoNumberField(e, { e = it }, "E (cm/s)", e.isNotBlank() && e.num() == null, modifier = Modifier.weight(1f))
+            EchoNumberField(a, { a = it }, "A (cm/s)", a.isNotBlank() && a.num() == null, modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CalcField(sept, { sept = it }, "e' septal (cm/s)", sept.isNotBlank() && sept.num() == null, modifier = Modifier.weight(1f))
-            CalcField(lat, { lat = it }, "e' lateral (cm/s)", lat.isNotBlank() && lat.num() == null, modifier = Modifier.weight(1f))
+            EchoNumberField(sept, { sept = it }, "e' septal (cm/s)", sept.isNotBlank() && sept.num() == null, modifier = Modifier.weight(1f))
+            EchoNumberField(lat, { lat = it }, "e' lateral (cm/s)", lat.isNotBlank() && lat.num() == null, modifier = Modifier.weight(1f))
         }
-        Text(t("Optional:", "Optional:", "اختياري:").get(language), style = MaterialTheme.typography.labelMedium, color = EchoMuted)
+        Text(stringResource(R.string.calc_optional), style = MaterialTheme.typography.labelMedium, color = EchoMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CalcField(tr, { tr = it }, "TR Vmax (m/s)", tr.isNotBlank() && tr.num() == null, modifier = Modifier.weight(1f))
-            CalcField(lavi, { lavi = it }, "LAVI (ml/m²)", lavi.isNotBlank() && lavi.num() == null, ImeAction.Done, Modifier.weight(1f))
+            EchoNumberField(tr, { tr = it }, "TR Vmax (m/s)", tr.isNotBlank() && tr.num() == null, modifier = Modifier.weight(1f))
+            EchoNumberField(lavi, { lavi = it }, "LAVI (ml/m²)", lavi.isNotBlank() && lavi.num() == null, ImeAction.Done, Modifier.weight(1f))
         }
     }
     val ev = e.num()
@@ -382,9 +378,7 @@ private fun DiastoleCalculator(language: AppLanguage) {
     val lv = lat.num()
     EchoCard {
         if (ev == null || av == null || sv == null || lv == null) {
-            Hint(t("Enter mitral E and A (PW at the leaflet tips) and septal / lateral e' (TDI).",
-                "Mitral-E und -A (PW an den Segelspitzen) sowie e' septal / lateral (TDI) eingeben.",
-                "أدخل E وA (PW عند أطراف الوريقات) وe' الحاجزي والجانبي (TDI)."), language)
+            Hint(stringResource(R.string.calc_enter_mitral_e_and_a), language)
         } else {
             val r = EchoCalc.diastolic(ev, av, sv, lv, tr.num(), lavi.num(), normalLvef)
             Row2("E/A", r.eOverA.f(2))
@@ -392,29 +386,27 @@ private fun DiastoleCalculator(language: AppLanguage) {
             Row2("e' septal / lateral", "${sv.f(0)} / ${lv.f(0)} cm/s" +
                 if (sv < 7 || lv < 10) "  ↓" else "")
             if (r.normalEfCriteriaAvailable != null) {
-                Row2(t("Normal-EF criteria positive", "Kriterien bei normaler EF positiv", "معايير EF الطبيعي الإيجابية").get(language),
+                Row2(stringResource(R.string.calc_normal_ef_criteria_positive),
                     "${r.normalEfCriteriaPositive} / ${r.normalEfCriteriaAvailable}")
             }
             if (r.gradedByAlgorithmB && r.criteriaAvailable > 0) {
-                Row2(t("Filling-pressure criteria positive", "Füllungsdruck-Kriterien positiv", "معايير ضغط الامتلاء الإيجابية").get(language), "${r.criteriaPositive} / ${r.criteriaAvailable}")
+                Row2(stringResource(R.string.calc_filling_pressure_criteria_positive), "${r.criteriaPositive} / ${r.criteriaAvailable}")
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             val (sev, text) = when (r.grade) {
-                0 -> Severity.NORMAL to t("Normal diastolic function", "Normale diastolische Funktion", "وظيفة انبساطية طبيعية")
-                1 -> Severity.MILD to t("Grade I – impaired relaxation, normal LA pressure", "Grad I – Relaxationsstörung, normaler LA-Druck", "الدرجة I – اضطراب الارتخاء، ضغط أذيني طبيعي")
-                2 -> Severity.MODERATE to t("Grade II – pseudonormal, elevated LA pressure", "Grad II – pseudonormal, erhöhter LA-Druck", "الدرجة II – نمط كاذب الطبيعي، ضغط أذيني مرتفع")
-                3 -> Severity.SEVERE to t("Grade III – restrictive, elevated LA pressure", "Grad III – restriktiv, erhöhter LA-Druck", "الدرجة III – نمط تقييدي، ضغط أذيني مرتفع")
-                else -> Severity.INDETERMINATE to t("Indeterminate – add TR Vmax / LAVI", "Nicht bestimmbar – TR-Vmax / LAVI ergänzen", "غير محدد – أضف TR وLAVI")
+                0 -> Severity.NORMAL to stringResource(R.string.calc_normal_diastolic_function)
+                1 -> Severity.MILD to stringResource(R.string.calc_grade_i_impaired_relaxation_normal)
+                2 -> Severity.MODERATE to stringResource(R.string.calc_grade_ii_pseudonormal_elevated_la)
+                3 -> Severity.SEVERE to stringResource(R.string.calc_grade_iii_restrictive_elevated_la)
+                else -> Severity.INDETERMINATE to stringResource(R.string.calc_indeterminate_add_tr_vmax_lavi)
             }
             val value = when (r.grade) {
                 null -> "?"
-                0 -> t("Normal", "Normal", "طبيعي").get(language)
-                else -> "${t("Grade", "Grad", "الدرجة").get(language)} ${r.grade}"
+                0 -> stringResource(R.string.calc_normal)
+                else -> "${stringResource(R.string.calc_grade)} ${r.grade}"
             }
-            BigResult(t("Filling pattern", "Füllungsmuster", "نمط الامتلاء").get(language), value, sev, text, language)
-            Hint(t("Normal LVEF (algorithm A): e' septal < 7 or lateral < 10, E/e' > 14, TR > 2.8 m/s, LAVI > 34 ml/m² – < 50 % positive → normal, 50 % → indeterminate, > 50 % → dysfunction, graded by algorithm B.",
-                "Normale LVEF (Algorithmus A): e' septal < 7 oder lateral < 10, E/e' > 14, TR > 2,8 m/s, LAVI > 34 ml/m² – < 50 % positiv → normal, 50 % → nicht bestimmbar, > 50 % → Dysfunktion, Graduierung nach Algorithmus B.",
-                "LVEF طبيعي (الخوارزمية A): e' حاجزي < 7 أو جانبي < 10، E/e' > 14، TR > 2.8 م/ث، LAVI > 34 – أقل من 50٪ إيجابي → طبيعي، 50٪ → غير محدد، أكثر من 50٪ → خلل يُصنَّف بالخوارزمية B."), language)
+            BigResult(stringResource(R.string.calc_filling_pattern), value, sev, text, language)
+            Hint(stringResource(R.string.calc_normal_lvef_algorithm_a_e), language)
         }
     }
 }
@@ -422,61 +414,33 @@ private fun DiastoleCalculator(language: AppLanguage) {
 @Composable
 private fun MvaCalculator(language: AppLanguage) {
     var pht by rememberSaveable { mutableStateOf("") }
-    CalcTitle(t("Mitral valve area – pressure half-time", "Mitralklappenöffnungsfläche – Druckhalbwertszeit", "مساحة الصمام التاجي – زمن نصف الضغط"), language,
+    CalcTitle(stringResource(R.string.calc_mitral_valve_area_pressure_half), language,
         "MVA = 220 / PHT")
     EchoCard {
-        CalcField(pht, { pht = it }, "PHT (ms)", pht.isNotBlank() && pht.num()?.takeIf { it in 20.0..800.0 } == null, ImeAction.Done)
+        EchoNumberField(pht, { pht = it }, "PHT (ms)", pht.isNotBlank() && pht.num()?.takeIf { it in 20.0..800.0 } == null, ImeAction.Done)
     }
     val p = pht.num()?.takeIf { it in 20.0..800.0 }
     EchoCard {
         if (p == null) {
-            Hint(t("Measure PHT on the CW mitral inflow (A4C), along the E-wave deceleration slope.",
-                "PHT am CW-Mitraleinstrom (A4K) entlang der E-Wellen-Dezeleration messen.",
-                "قِس PHT على تدفق التاجي بـCW على ميل تباطؤ موجة E."), language)
+            Hint(stringResource(R.string.calc_measure_pht_on_the_cw), language)
         } else {
             val r = EchoCalc.mvaPht(p)
             BigResult("MVA", "${r.mvaCm2.f(2)} cm²", r.severity, when (r.severity) {
-                Severity.MILD -> t("> 1.5 cm²: no significant stenosis / mild", "> 1,5 cm²: keine signifikante / leichte Stenose", "> 1.5 سم²: تضيق خفيف أو غير هام")
-                Severity.MODERATE -> t("1.0–1.5 cm²: moderate (clinically significant)", "1,0–1,5 cm²: mittelgradig (klinisch signifikant)", "1.0–1.5 سم²: متوسط (هام سريرياً)")
-                else -> t("< 1.0 cm²: severe stenosis", "< 1,0 cm²: schwere Stenose", "< 1.0 سم²: تضيق شديد")
+                Severity.MILD -> stringResource(R.string.calc_1_5_cm_no_significant)
+                Severity.MODERATE -> stringResource(R.string.calc_1_0_1_5_cm)
+                else -> stringResource(R.string.calc_1_0_cm_severe_stenosis)
             }, language)
-            Hint(t("Not valid right after balloon valvotomy or with significant AR / reduced LV compliance.",
-                "Nicht gültig direkt nach Ballonvalvotomie oder bei relevanter AI / reduzierter LV-Compliance.",
-                "غير صالح بعد توسيع الصمام بالبالون مباشرةً أو مع قلس أبهري هام."), language)
+            Hint(stringResource(R.string.calc_not_valid_right_after_balloon), language)
         }
     }
 }
 
 @Composable
-private fun CalcTitle(title: LocalizedText, language: AppLanguage, formula: String) {
+private fun CalcTitle(title: String, language: AppLanguage, formula: String) {
     Column {
-        Text(title.get(language), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = EchoText)
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = EchoText)
         Text(ltr(formula), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = EchoSky)
     }
-}
-
-@Composable
-private fun CalcField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    isError: Boolean,
-    imeAction: ImeAction = ImeAction.Next,
-    modifier: Modifier = Modifier.fillMaxWidth()
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { input ->
-            if (input.length <= 7 && input.all { it.isDigit() || it == '.' || it == ',' || it == '٫' || it in '٠'..'٩' }) {
-                onValueChange(input)
-            }
-        },
-        label = { Text(label, maxLines = 1) },
-        singleLine = true,
-        isError = isError,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
-        modifier = modifier.padding(vertical = 3.dp)
-    )
 }
 
 @Composable
@@ -489,12 +453,12 @@ private fun Row2(label: String, value: String) {
 }
 
 @Composable
-private fun Hint(text: LocalizedText, language: AppLanguage) {
-    Text(text.get(language), style = MaterialTheme.typography.bodySmall, color = EchoMuted, modifier = Modifier.padding(top = 4.dp))
+private fun Hint(text: String, language: AppLanguage) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = EchoMuted, modifier = Modifier.padding(top = 4.dp))
 }
 
 @Composable
-private fun BigResult(label: String, value: String, severity: Severity, text: LocalizedText, language: AppLanguage) {
+private fun BigResult(label: String, value: String, severity: Severity, text: String, language: AppLanguage) {
     val color = severityColor(severity)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
@@ -504,7 +468,7 @@ private fun BigResult(label: String, value: String, severity: Severity, text: Lo
         Box(Modifier.size(14.dp).background(color, CircleShape))
     }
     Text(
-        text.get(language),
+        text,
         color = color,
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold,

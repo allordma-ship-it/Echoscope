@@ -94,7 +94,6 @@ import com.sonopulse.echoguide.EchoScopeLogo
 import com.sonopulse.echoguide.EchoSurface
 import com.sonopulse.echoguide.EchoSurfaceHigh
 import com.sonopulse.echoguide.EchoText
-import com.sonopulse.echoguide.LocalizedText
 import com.sonopulse.echoguide.ProtocolState
 import com.sonopulse.echoguide.R
 import com.sonopulse.echoguide.ltr
@@ -103,7 +102,6 @@ import com.sonopulse.echoguide.tabularNumbers
 import java.text.DateFormat
 import java.util.Date
 
-private fun t(en: String, de: String, ar: String) = LocalizedText(en, de, ar)
 
 /**
  * Full-screen settings route opened from the gear in the Top App Bar (Back closes it).
@@ -126,7 +124,7 @@ fun SettingsRoute(
             IconButton(onClick = onClose) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cockpit_back), tint = EchoText)
             }
-            Text(t("Settings", "Einstellungen", "الإعدادات").get(language), style = MaterialTheme.typography.titleLarge,
+            Text(stringResource(R.string.settings_settings), style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold, color = EchoText, modifier = Modifier.weight(1f))
             EchoScopeLogo(size = 30.dp)
         }
@@ -160,34 +158,34 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // ---- A: quick controls -------------------------------------------------------------
-        QuickControl(Icons.Filled.Translate, t("Language", "Sprache", "اللغة").get(language)) {
+        QuickControl(Icons.Filled.Translate, stringResource(R.string.settings_language)) {
             val options = listOf(AppLanguage.DE, AppLanguage.EN, AppLanguage.AR)
             Segmented(options.map { it.nativeName }, options.indexOf(language)) { onLanguage(options[it]) }
         }
-        QuickControl(Icons.Filled.BrightnessAuto, t("Theme", "Darstellung", "المظهر").get(language)) {
+        QuickControl(Icons.Filled.BrightnessAuto, stringResource(R.string.settings_theme)) {
             val modes = listOf(ThemeMode.DARK, ThemeMode.LIGHT, ThemeMode.SYSTEM)
             val icons = listOf(Icons.Filled.DarkMode, Icons.Filled.LightMode, Icons.Filled.BrightnessAuto)
-            val labels = listOf(t("Dark", "Dunkel", "داكن"), t("Light", "Hell", "فاتح"), t("System", "System", "النظام"))
-            Segmented(labels.map { it.get(language) }, modes.indexOf(state.settings.themeMode), icons) { onThemeMode(modes[it]) }
+            val labels = listOf(stringResource(R.string.settings_dark), stringResource(R.string.settings_light), stringResource(R.string.settings_system))
+            Segmented(labels, modes.indexOf(state.settings.themeMode), icons) { onThemeMode(modes[it]) }
         }
 
         // ---- B: collapsible cards ---------------------------------------------------------
         val db = state.database
         val dbLabel = when (db) {
-            is DatabaseStatus.Active -> t("Offline database active", "Offline-Datenbank aktiv", "قاعدة البيانات دون اتصال نشطة")
-            is DatabaseStatus.Error -> t("Offline database error", "Offline-Datenbank fehlerhaft", "خطأ في قاعدة البيانات")
-            DatabaseStatus.Checking -> t("Checking database …", "Datenbank wird geprüft …", "جارٍ فحص قاعدة البيانات …")
+            is DatabaseStatus.Active -> stringResource(R.string.settings_offline_database_active)
+            is DatabaseStatus.Error -> stringResource(R.string.settings_offline_database_error)
+            DatabaseStatus.Checking -> stringResource(R.string.settings_checking_database)
         }
         ExpandableSettingsCard(
             icon = Icons.Filled.Info,
             iconTint = EchoPrimary,
-            title = t("About EchoScope & image credits", "Über EchoScope & Bildnachweise", "حول EchoScope ومصادر الصور").get(language),
-            subtitle = "${t("Version", "Version", "الإصدار").get(language)} ${ltr(version.first)} • ${dbLabel.get(language)}"
+            title = stringResource(R.string.settings_about_echoscope_image_credits),
+            subtitle = "${stringResource(R.string.settings_version)} ${ltr(version.first)} • $dbLabel"
         ) {
             DatabaseBlock(db, language, onVerifyDatabase)
             Divider()
-            InfoRow(t("Version", "Version", "الإصدار").get(language), ltr("${version.first} (Build ${version.second})"))
-            InfoRow(t("Package", "Paket", "الحزمة").get(language), ltr(context.packageName))
+            InfoRow(stringResource(R.string.settings_version), ltr("${version.first} (Build ${version.second})"))
+            InfoRow(stringResource(R.string.settings_package), ltr(context.packageName))
             Divider()
             Credit(stringResource(R.string.about_illustrations_title), stringResource(R.string.about_illustrations_credit),
                 stringResource(R.string.about_illustrations_detail))
@@ -197,21 +195,17 @@ fun SettingsScreen(
             Credit(stringResource(R.string.about_commons_title), stringResource(R.string.about_commons_credit),
                 stringResource(R.string.about_commons_detail))
             Credit(stringResource(R.string.about_reference_title), stringResource(R.string.about_reference_credit), null)
-            Credit(t("App icon", "App-Icon", "أيقونة التطبيق").get(language),
-                t("EchoScope brand artwork (heart, transducer, acoustic waves, ECG).",
-                    "EchoScope-Markengrafik (Herz, Schallkopf, Schallwellen, EKG).",
-                    "رسم علامة EchoScope (القلب، المسبار، الموجات الصوتية، تخطيط القلب).").get(language), null)
+            Credit(stringResource(R.string.settings_app_icon),
+                stringResource(R.string.settings_echoscope_brand_artwork_heart_transducer), null)
         }
 
         ExpandableSettingsCard(
             icon = Icons.Filled.WarningAmber,
             iconTint = EchoPalette.Crimson,
-            title = t("Medical disclaimer", "Medizinischer Haftungsausschluss", "إخلاء مسؤولية طبي").get(language)
+            title = stringResource(R.string.settings_medical_disclaimer)
         ) {
             Text(
-                t("EchoScope is a reference and educational tool only. It is not a medical device, does not provide diagnoses and must not replace clinical judgement, supervision by a qualified physician or the current ASE / EACVI / ESC guidelines. Calculated values are orientation aids; verify every measurement on the original study and against your local laboratory standards.",
-                    "EchoScope ist ausschließlich ein Nachschlage- und Lernwerkzeug. Es ist kein Medizinprodukt, stellt keine Diagnosen und ersetzt weder die ärztliche Beurteilung noch die Supervision durch qualifizierte Ärztinnen und Ärzte oder die aktuellen ASE-/EACVI-/ESC-Leitlinien. Berechnete Werte sind Orientierungshilfen; jede Messung am Originalbefund und an den Standards des eigenen Echolabors überprüfen.",
-                    "EchoScope أداة مرجعية وتعليمية فقط، وليس جهازاً طبياً، ولا يقدّم تشخيصاً، ولا يحلّ محل التقدير السريري أو إشراف طبيب مؤهل أو إرشادات ASE / EACVI / ESC الحالية. القيم المحسوبة للاسترشاد فقط؛ تحقّق من كل قياس على الفحص الأصلي ووفق معايير مختبرك.").get(language),
+                stringResource(R.string.settings_echoscope_is_a_reference_and),
                 color = EchoText,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
@@ -227,8 +221,8 @@ fun SettingsScreen(
         ExpandableSettingsCard(
             icon = Icons.AutoMirrored.Filled.MenuBook,
             iconTint = EchoPrimary,
-            title = t("Clinical references", "Klinische Referenzen", "المراجع السريرية").get(language),
-            badge = "${ltr(references.size.toString())} ${t("guidelines", "Leitlinien", "إرشادات").get(language)}"
+            title = stringResource(R.string.settings_clinical_references),
+            badge = "${ltr(references.size.toString())} ${stringResource(R.string.settings_guidelines)}"
         ) {
             references.forEachIndexed { i, ref ->
                 Row(modifier = Modifier.padding(vertical = 3.dp)) {
@@ -242,24 +236,24 @@ fun SettingsScreen(
         ExpandableSettingsCard(
             icon = Icons.Filled.Email,
             iconTint = EchoPrimary,
-            title = t("Contact, feedback & system information", "Kontakt, Feedback & Systeminformationen", "التواصل والملاحظات ومعلومات النظام").get(language)
+            title = stringResource(R.string.settings_contact_feedback_system_information)
         ) {
             val support = stringResource(R.string.support_email)
-            NavRow(Icons.Filled.SupportAgent, t("Support", "Support", "الدعم").get(language),
-                subtitle = support.ifBlank { t("Choose the recipient in your mail app", "Empfänger in der Mail-App wählen", "اختر المستلم في تطبيق البريد").get(language) }) {
+            NavRow(Icons.Filled.SupportAgent, stringResource(R.string.settings_support),
+                subtitle = support.ifBlank { stringResource(R.string.settings_choose_the_recipient_in_your) }) {
                 sendMail(context, support, "EchoScope ${version.first} – Support", "")
             }
-            NavRow(Icons.Filled.RateReview, t("Send feedback", "Feedback senden", "إرسال ملاحظات").get(language)) {
+            NavRow(Icons.Filled.RateReview, stringResource(R.string.settings_send_feedback)) {
                 sendMail(context, support, "EchoScope ${version.first} – Feedback", "")
             }
-            NavRow(Icons.Filled.MedicalServices, t("Clinical peer review", "Klinisches Peer-Review", "المراجعة السريرية").get(language),
-                subtitle = t("Report a content error with its source", "Inhaltlichen Fehler mit Quelle melden", "الإبلاغ عن خطأ علمي مع مصدره").get(language)) {
+            val reviewTemplate = stringResource(R.string.settings_view_step_what_is_wrong)
+            NavRow(Icons.Filled.MedicalServices, stringResource(R.string.settings_clinical_peer_review),
+                subtitle = stringResource(R.string.settings_report_a_content_error_with)) {
                 sendMail(context, support, "EchoScope ${version.first} – Clinical review",
-                    t("View / step:\nWhat is wrong:\nSource (guideline, page):\n", "Schnitt / Schritt:\nWas ist falsch:\nQuelle (Leitlinie, Seite):\n",
-                        "المقطع / الخطوة:\nالخطأ:\nالمصدر (الإرشاد، الصفحة):\n").get(language))
+                    reviewTemplate)
             }
             // Device details stay hidden until explicitly requested.
-            NavRow(Icons.Filled.PhoneAndroid, t("Show system information", "Systeminformationen anzeigen", "عرض معلومات النظام").get(language)) {
+            NavRow(Icons.Filled.PhoneAndroid, stringResource(R.string.settings_show_system_information)) {
                 systemInfoOpen = true
             }
         }
@@ -269,14 +263,14 @@ fun SettingsScreen(
         val info = systemInfo(context, language, state)
         AlertDialog(
             onDismissRequest = { systemInfoOpen = false },
-            title = { Text(t("System information", "Systeminformationen", "معلومات النظام").get(language)) },
+            title = { Text(stringResource(R.string.settings_system_information)) },
             text = { Text(ltr(info), fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = EchoText) },
             confirmButton = {
                 TextButton(onClick = {
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
                         ?.setPrimaryClip(ClipData.newPlainText("EchoScope", info))
                     systemInfoOpen = false
-                }) { Text(t("Copy", "Kopieren", "نسخ").get(language)) }
+                }) { Text(stringResource(R.string.settings_copy)) }
             },
             dismissButton = { TextButton(onClick = { systemInfoOpen = false }) { Text(stringResource(R.string.about_close)) } },
             containerColor = EchoSurface
@@ -386,27 +380,27 @@ private fun Segmented(labels: List<String>, selected: Int, icons: List<ImageVect
 @Composable
 private fun DatabaseBlock(db: DatabaseStatus, language: AppLanguage, onVerify: () -> Unit) {
     val (color, title) = when (db) {
-        is DatabaseStatus.Active -> EchoNormal to t("Offline database: synced & active", "Offline-Datenbank: synchronisiert & aktiv", "قاعدة البيانات: متزامنة ونشطة")
-        is DatabaseStatus.Error -> EchoCritical to t("Error – reinstall the app", "Fehler – App neu installieren", "خطأ – أعد تثبيت التطبيق")
-        DatabaseStatus.Checking -> EchoCaution to t("Checking …", "Wird geprüft …", "جارٍ التحقق …")
+        is DatabaseStatus.Active -> EchoNormal to stringResource(R.string.settings_offline_database_synced_active)
+        is DatabaseStatus.Error -> EchoCritical to stringResource(R.string.settings_error_reinstall_the_app)
+        DatabaseStatus.Checking -> EchoCaution to stringResource(R.string.settings_checking)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(8.dp))
-        Text(title.get(language), color = color, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+        Text(title, color = color, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f))
         TextButton(onClick = onVerify) {
             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text(t("Check", "Prüfen", "تحقق").get(language))
+            Text(stringResource(R.string.settings_check))
         }
     }
     when (db) {
         is DatabaseStatus.Active -> {
-            InfoRow(t("Views / guided steps", "Schnitte / Anleitungsschritte", "المقاطع / الخطوات").get(language), ltr("${db.views} / ${db.steps}"))
-            InfoRow(t("Real cine loops", "Echte Cine-Loops", "مقاطع حقيقية").get(language), ltr("${db.loops}"))
-            InfoRow(t("Valves / pathology cases", "Klappen / Pathologie-Fälle", "الصمامات / الحالات المرضية").get(language), ltr("${db.valves} / ${db.pathologyCases}"))
-            InfoRow(t("Last check", "Letzte Prüfung", "آخر تحقق").get(language),
+            InfoRow(stringResource(R.string.settings_views_guided_steps), ltr("${db.views} / ${db.steps}"))
+            InfoRow(stringResource(R.string.settings_real_cine_loops), ltr("${db.loops}"))
+            InfoRow(stringResource(R.string.settings_valves_pathology_cases), ltr("${db.valves} / ${db.pathologyCases}"))
+            InfoRow(stringResource(R.string.settings_last_check),
                 ltr(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, language.locale).format(Date(db.verifiedAt))))
         }
         is DatabaseStatus.Error -> Text(db.message, color = EchoCritical, style = MaterialTheme.typography.bodySmall)

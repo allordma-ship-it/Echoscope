@@ -29,7 +29,7 @@
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|locale|layoutDirection|uiMode"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.EchoScope">
+            android:theme="@style/Theme.EchoScope.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

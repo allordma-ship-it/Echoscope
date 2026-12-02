@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -118,7 +119,7 @@ fun ViewCockpit(
 
     var tab by rememberSaveable { mutableStateOf(DeckTab.STEPS) }
     var videoOverlay by rememberSaveable { mutableStateOf(false) }
-    val checked = remember { mutableStateMapOf<String, Boolean>() }
+    val checklist = rememberChecklist(ChecklistKeys.view(view.id))
     val (caliperOn, toggleCaliper) = rememberCaliperEnabled()
     val step = navigator.step
     val stepIndex = step?.let { view.steps.indexOf(it) } ?: -1
@@ -286,8 +287,9 @@ fun ViewCockpit(
         ReferenceDialog(
             view = view,
             language = language,
-            isChecked = { i -> checked["${view.id}#$i"] == true },
-            onToggle = { i, value -> checked["${view.id}#$i"] = value },
+            isChecked = { i -> checklist.isChecked("$i") },
+            onToggle = { i, value -> checklist.setChecked("$i", value) },
+            onReset = checklist::reset,
             onDismiss = { referenceOpen = false }
         )
     }
@@ -1169,6 +1171,7 @@ private fun ReferenceDialog(
     language: AppLanguage,
     isChecked: (Int) -> Boolean,
     onToggle: (Int, Boolean) -> Unit,
+    onReset: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var showChecklist by rememberSaveable { mutableStateOf(false) }
@@ -1185,7 +1188,7 @@ private fun ReferenceDialog(
             }
         }
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            if (showChecklist) ChecklistPanel(view, language, isChecked, onToggle) else MeasurementsPanel(view, language)
+            if (showChecklist) ChecklistPanel(view, language, isChecked, onToggle, onReset) else MeasurementsPanel(view, language)
         }
     }
 }
@@ -1290,7 +1293,7 @@ private fun StepCard(
         if (calculator != null || cases.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 calculator?.let { c ->
-                    SmallPill("∑ " + c.label.get(language), EchoNormal) { calculatorOpen = true }
+                    SmallPill("∑ " + stringResource(c.labelRes), EchoNormal) { calculatorOpen = true }
                 }
                 if (cases.isNotEmpty()) {
                     SmallPill(stringResource(R.string.pathology_title) + " (${cases.size})", EchoCritical) { pathologyOpen = true }
@@ -1645,17 +1648,22 @@ internal fun ChecklistPanel(
     view: EchoView,
     language: AppLanguage,
     isChecked: (Int) -> Boolean,
-    onToggle: (Int, Boolean) -> Unit
+    onToggle: (Int, Boolean) -> Unit,
+    onReset: (() -> Unit)? = null
 ) {
     val total = view.checklist.size
     val done = view.checklist.indices.count { isChecked(it) }
     EchoCard {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.checklist_progress, done, total),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (done == total) EchoNormal else EchoCaution
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.checklist_progress, done, total),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (done == total) EchoNormal else EchoCaution,
+                    modifier = Modifier.weight(1f)
+                )
+                if (onReset != null) ChecklistResetButton(enabled = done > 0, onReset = onReset)
+            }
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(
                 progress = { if (total == 0) 0f else done.toFloat() / total },
@@ -1695,5 +1703,15 @@ internal fun ChecklistPanel(
                 }
             }
         }
+    }
+}
+
+/** "Reset checklist": unticks every item of the current view / valve (persisted). */
+@Composable
+internal fun ChecklistResetButton(enabled: Boolean, onReset: () -> Unit) {
+    TextButton(onClick = onReset, enabled = enabled) {
+        Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(stringResource(R.string.checklist_reset), style = MaterialTheme.typography.labelMedium)
     }
 }

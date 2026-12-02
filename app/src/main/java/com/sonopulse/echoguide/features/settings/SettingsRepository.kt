@@ -7,9 +7,11 @@ import android.os.LocaleList
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sonopulse.echoguide.AppLanguage
 import kotlinx.coroutines.flow.Flow
@@ -25,19 +27,24 @@ data class AppSettings(
     /** Last successful offline-database verification (epoch ms), 0 = never. */
     val databaseVerifiedAt: Long = 0L,
     /** Summary of that verification, e.g. "10/52/14/40" (views / steps / loops / cases). */
-    val databaseSummary: String = ""
+    val databaseSummary: String = "",
+    /** Caliper / Doppler-cursor overlays on loops and schema drawings (cockpit toggle). */
+    val caliperOverlay: Boolean = true
 )
 
 /**
- * Single DataStore per process; migrates only the language from the 1.x SharedPreferences
- * ("echoscope_prefs"). Without `keysToMigrate` the migration copies every key and then deletes the
- * whole file, which would wipe the caliper-overlay switch that [com.sonopulse.echoguide.CaliperPreferences]
- * still keeps there.
+ * Single DataStore per process. Migrates the language and the caliper-overlay switch from the 1.x
+ * SharedPreferences ("echoscope_prefs") under the same key names; only these keys are listed, so
+ * the migration never deletes anything else that might still live in that file.
  */
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(
     name = "echoscope_settings",
-    produceMigrations = { context -> listOf(SharedPreferencesMigration(context, "echoscope_prefs", keysToMigrate = setOf("app_language"))) }
+    produceMigrations = ::settingsMigrations
 )
+
+/** Keys carried over from the 1.x SharedPreferences, under the same names. */
+internal fun settingsMigrations(context: Context) =
+    listOf(SharedPreferencesMigration(context, "echoscope_prefs", keysToMigrate = setOf("app_language", "caliper_overlay")))
 
 /** Theme, language and offline-database status, stored with Jetpack DataStore (Preferences). */
 class SettingsRepository(context: Context) {
@@ -49,8 +56,28 @@ class SettingsRepository(context: Context) {
             themeMode = p[KEY_THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
             language = AppLanguage.fromTag(p[KEY_LANGUAGE]) ?: systemPerAppLanguage(app),
             databaseVerifiedAt = p[KEY_DB_VERIFIED] ?: 0L,
-            databaseSummary = p[KEY_DB_SUMMARY].orEmpty()
+            databaseSummary = p[KEY_DB_SUMMARY].orEmpty(),
+            caliperOverlay = p[KEY_CALIPER] ?: true
         )
+    }
+
+    /** Ticked checklist items of every view and valve ("<prefix><item>", see [com.sonopulse.echoguide.rememberChecklist]). */
+    val checklist: Flow<Set<String>> = store.data.map { it[KEY_CHECKLIST] ?: emptySet() }
+
+    suspend fun setCaliperOverlay(enabled: Boolean) {
+        store.edit { it[KEY_CALIPER] = enabled }
+    }
+
+    suspend fun setChecked(key: String, checked: Boolean) {
+        store.edit {
+            val current = it[KEY_CHECKLIST] ?: emptySet()
+            it[KEY_CHECKLIST] = if (checked) current + key else current - key
+        }
+    }
+
+    /** Unticks every item whose key starts with [prefix] (one view's or one valve's checklist). */
+    suspend fun clearChecklist(prefix: String) {
+        store.edit { p -> p[KEY_CHECKLIST] = (p[KEY_CHECKLIST] ?: emptySet()).filterNot { it.startsWith(prefix) }.toSet() }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
@@ -80,6 +107,9 @@ class SettingsRepository(context: Context) {
         val KEY_THEME = stringPreferencesKey("theme_mode")
         val KEY_DB_VERIFIED = longPreferencesKey("db_verified_at")
         val KEY_DB_SUMMARY = stringPreferencesKey("db_summary")
+        // Same key as the 1.x SharedPreferences so the migration carries the caliper switch over.
+        val KEY_CALIPER = booleanPreferencesKey("caliper_overlay")
+        val KEY_CHECKLIST = stringSetPreferencesKey("checklist")
 
         /** Language chosen for this app in Android 13+ system settings (LocaleConfig), if any. */
         fun systemPerAppLanguage(context: Context): AppLanguage? {

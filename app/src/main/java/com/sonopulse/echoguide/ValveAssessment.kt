@@ -32,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,7 +91,7 @@ internal fun ValveAssessmentContent(
     modifier: Modifier = Modifier
 ) {
     val valve = protocol.valves.firstOrNull { it.id == valveId } ?: protocol.valves.firstOrNull() ?: return
-    val checked = remember { mutableStateMapOf<String, Boolean>() }
+    val checklist = rememberChecklist(ChecklistKeys.valve(valve.id))
     var exampleOpen by remember { mutableStateOf<Int?>(null) }
     var pathologyOpen by remember { mutableStateOf<String?>(null) }
     val views = protocol.allViews.associateBy { it.id }
@@ -132,6 +131,12 @@ internal fun ValveAssessmentContent(
             }
         }
 
+        if (checklist.checkedCount > 0) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                ChecklistResetButton(enabled = true, onReset = checklist::reset)
+            }
+        }
+
         if (valve.measurements.isNotEmpty()) {
             MeasurementGuide(valve, protocol, language, onOpenView, covered = pathologyOpen != null || exampleOpen != null)
         }
@@ -143,11 +148,11 @@ internal fun ValveAssessmentContent(
         ).forEachIndexed { section, (titleRes, items) ->
             ValveCard(stringResource(titleRes)) {
                 items.forEachIndexed { i, item ->
-                    val key = "${valve.id}#$section#$i"
+                    val key = "$section#$i"
                     Row(verticalAlignment = Alignment.Top) {
                         Checkbox(
-                            checked = checked[key] == true,
-                            onCheckedChange = { checked[key] = it },
+                            checked = checklist.isChecked(key),
+                            onCheckedChange = { checklist.setChecked(key, it) },
                             colors = CheckboxDefaults.colors(checkedColor = EchoPrimary, uncheckedColor = EchoMuted),
                             modifier = Modifier.size(36.dp)
                         )

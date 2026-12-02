@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextLayoutResult
@@ -37,30 +38,48 @@ import kotlin.math.sin
 @Composable
 fun SpectralGuide(type: String, modifier: Modifier = Modifier) {
     val text = rememberTextMeasurer()
+    val labels = SpectralLabels(
+        schema = stringResource(R.string.spectral_schema),
+        phtSlope = stringResource(R.string.spectral_pht_slope),
+        meanPgTrace = stringResource(R.string.spectral_mean_pg_trace),
+        vtiMeanPg = stringResource(R.string.spectral_vti_mean_pg),
+        vcNeck = stringResource(R.string.spectral_vc_neck),
+        tapse = stringResource(R.string.spectral_tapse)
+    )
     // A trace reads left to right (time) in every language, also in Arabic (RTL).
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Canvas(modifier = modifier) {
         drawRect(EchoPalette.EcgPaper)
         when (type) {
-            "AV_CW" -> systolicDown(text, peak = 4.2f, scale = 5f, width = 0.30f, peakAt = 0.38f, vmax = "Vmax", trace = "VTI · mean PG")
+            "AV_CW" -> systolicDown(text, peak = 4.2f, scale = 5f, width = 0.30f, peakAt = 0.38f, vmax = "Vmax", trace = labels.vtiMeanPg)
             "LVOT_PW" -> systolicDown(text, peak = 1.0f, scale = 2f, width = 0.28f, peakAt = 0.30f, vmax = "V LVOT", trace = "LVOT VTI",
                 hollow = true)
             "TR_CW" -> systolicDown(text, peak = 2.6f, scale = 4f, width = 0.34f, peakAt = 0.50f, vmax = "TR Vmax",
                 trace = "sPAP = 4·Vmax² + RAP", traceDashed = false)
             "PV_PW" -> pulmonary(text)
-            "AR_PHT" -> arPht(text)
-            "MV_PW" -> mitralInflow(text, e = 0.8f, a = 0.5f, scale = 1.5f, stenotic = false)
-            "MS_CW" -> mitralInflow(text, e = 2.0f, a = 1.8f, scale = 3f, stenotic = true)
-            "TAPSE" -> tapse(text)
+            "AR_PHT" -> arPht(text, labels)
+            "MV_PW" -> mitralInflow(text, labels, e = 0.8f, a = 0.5f, scale = 1.5f, stenotic = false)
+            "MS_CW" -> mitralInflow(text, labels, e = 2.0f, a = 1.8f, scale = 3f, stenotic = true)
+            "TAPSE" -> tapse(text, labels)
             "PISA" -> pisa(text)
-            "VC" -> venaContracta(text)
+            "VC" -> venaContracta(text, labels)
             "CONTINUITY" -> continuity(text)
         }
         // Left of the velocity scale, whose top tick label sits in the same corner.
-        label(text, "Schema", Offset(size.width - 26.dp.toPx(), 4.dp.toPx()), EchoPalette.TextMuted, 9f, alignEnd = true)
+        label(text, labels.schema, Offset(size.width - 26.dp.toPx(), 4.dp.toPx()), EchoPalette.TextMuted, 9f, alignEnd = true)
     }
     }
 }
+
+/** Localized words on the traces (abbreviations, formulas and units stay as in the guidelines). */
+private class SpectralLabels(
+    val schema: String,
+    val phtSlope: String,
+    val meanPgTrace: String,
+    val vtiMeanPg: String,
+    val vcNeck: String,
+    val tapse: String
+)
 
 // ---------------------------------------------------------------------------------------------
 
@@ -164,7 +183,7 @@ private fun DrawScope.pulmonary(text: TextMeasurer) {
     }
 }
 
-private fun DrawScope.arPht(text: TextMeasurer) {
+private fun DrawScope.arPht(text: TextMeasurer, labels: SpectralLabels) {
     val y0 = size.height * 0.84f
     baseline(y0, 5f, down = false, text)
     val px = (y0 - 8.dp.toPx()) / 5f
@@ -178,12 +197,12 @@ private fun DrawScope.arPht(text: TextMeasurer) {
             val b = Offset(x1, y0 - 2.6f * px)
             drawLine(Measure, a, b, strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
             drawCircle(Measure, 5.dp.toPx(), a)
-            label(text, "PHT (slope)", Offset(a.x + 6.dp.toPx(), a.y - 18.dp.toPx()), Measure)
+            label(text, labels.phtSlope, Offset(a.x + 6.dp.toPx(), a.y - 18.dp.toPx()), Measure)
         }
     }
 }
 
-private fun DrawScope.mitralInflow(text: TextMeasurer, e: Float, a: Float, scale: Float, stenotic: Boolean) {
+private fun DrawScope.mitralInflow(text: TextMeasurer, labels: SpectralLabels, e: Float, a: Float, scale: Float, stenotic: Boolean) {
     val y0 = size.height * 0.84f
     baseline(y0, scale, down = false, text)
     val px = (y0 - 8.dp.toPx()) / scale
@@ -215,13 +234,13 @@ private fun DrawScope.mitralInflow(text: TextMeasurer, e: Float, a: Float, scale
                     lineTo(x0 + w * eEnd, y0)
                 }
                 drawPath(p, Measure, style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 5.dp.toPx()))))
-                label(text, "mean PG (trace)", Offset(x0, 4.dp.toPx()), Measure, 10f)
+                label(text, labels.meanPgTrace, Offset(x0, 4.dp.toPx()), Measure, 10f)
             }
         }
     }
 }
 
-private fun DrawScope.tapse(text: TextMeasurer) {
+private fun DrawScope.tapse(text: TextMeasurer, labels: SpectralLabels) {
     // M-mode: depth down, time right; the bright annulus line moves toward the apex in systole.
     for (k in 0 until 26) {
         val y = size.height * k / 26f
@@ -247,7 +266,7 @@ private fun DrawScope.tapse(text: TextMeasurer) {
     drawLine(Measure, Offset(trough.x, trough.y), Offset(x + 12.dp.toPx(), trough.y), strokeWidth = 2.dp.toPx(),
         pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
     listOf(trough.y, peak.y).forEach { drawLine(Measure, Offset(x - 8.dp.toPx(), it), Offset(x + 8.dp.toPx(), it), strokeWidth = 3.dp.toPx()) }
-    label(text, "TAPSE (mm)", Offset(x + 12.dp.toPx(), (trough.y + peak.y) / 2 - 8.dp.toPx()), Measure)
+    label(text, labels.tapse, Offset(x + 12.dp.toPx(), (trough.y + peak.y) / 2 - 8.dp.toPx()), Measure)
 }
 
 private fun DrawScope.pisa(text: TextMeasurer) {
@@ -277,7 +296,7 @@ private fun DrawScope.pisa(text: TextMeasurer) {
     label(text, "LA", Offset(6.dp.toPx(), vy + 10.dp.toPx()), Axis)
 }
 
-private fun DrawScope.venaContracta(text: TextMeasurer) {
+private fun DrawScope.venaContracta(text: TextMeasurer, labels: SpectralLabels) {
     val vy = size.height * 0.32f
     val cx = size.width * 0.5f
     val neck = size.width * 0.05f
@@ -298,7 +317,7 @@ private fun DrawScope.venaContracta(text: TextMeasurer) {
     val tick = 7.dp.toPx()
     drawLine(Measure, Offset(cx - neck, y), Offset(cx + neck, y), strokeWidth = 3.dp.toPx())
     listOf(cx - neck, cx + neck).forEach { drawLine(Measure, Offset(it, y - tick), Offset(it, y + tick), strokeWidth = 3.dp.toPx()) }
-    label(text, "VC = narrowest neck", Offset(cx + neck + 10.dp.toPx(), y - 8.dp.toPx()), Measure)
+    label(text, labels.vcNeck, Offset(cx + neck + 10.dp.toPx(), y - 8.dp.toPx()), Measure)
 }
 
 private fun DrawScope.continuity(text: TextMeasurer) {

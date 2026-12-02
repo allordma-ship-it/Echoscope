@@ -57,6 +57,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sonopulse.echoguide.features.settings.SettingsRoute
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.sonopulse.echoguide.features.settings.SettingsViewModel
+import androidx.activity.viewModels
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.sonopulse.echoguide.features.settings.ThemeMode
 
 // ---------------------------------------------------------------------------------------------
@@ -64,16 +66,22 @@ import com.sonopulse.echoguide.features.settings.ThemeMode
 // ---------------------------------------------------------------------------------------------
 
 class MainActivity : ComponentActivity() {
+    private val settingsViewModel: SettingsViewModel by viewModels()
+
     // Edge-to-edge with transparent bars; their icon colour follows the theme (SystemBarAppearance).
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The system splash (icon on the app background) stays until the stored settings are read,
+        // so the first frame already has the right language and theme – no blank frame.
+        val splash = installSplashScreen()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
+        splash.setKeepOnScreenCondition { !settingsViewModel.uiState.value.loaded }
         setContent {
             EchoScopeTheme {
-                EchoScopeApp()
+                EchoScopeApp(settingsViewModel)
             }
         }
     }
@@ -97,7 +105,7 @@ val LocalOpenSettings = staticCompositionLocalOf<(() -> Unit)?> { null }
 fun EchoScopeApp(settingsViewModel: SettingsViewModel = viewModel()) {
     val ui by settingsViewModel.uiState.collectAsStateWithLifecycle()
     if (!ui.loaded) {
-        // Settings are read off the main thread (a few ms): show the plain app background meanwhile.
+        // Settings are read off the main thread (a few ms); the splash screen covers this frame.
         Box(Modifier.fillMaxSize().background(EchoPalette.BgPrimary))
         return
     }
@@ -112,7 +120,8 @@ fun EchoScopeApp(settingsViewModel: SettingsViewModel = viewModel()) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     EchoScopeTheme(colors = if (dark) DarkEchoColors else LightEchoColors, language = language) {
         LocalizedRoot(language) {
-            CompositionLocalProvider(LocalOpenSettings provides { settingsOpen = true }) {
+            val caliper = CaliperSetting(ui.settings.caliperOverlay) { settingsViewModel.setCaliperOverlay(!ui.settings.caliperOverlay) }
+            CompositionLocalProvider(LocalOpenSettings provides { settingsOpen = true }, LocalCaliperSetting provides caliper) {
                 // The clinical screens stay composed underneath, so closing settings returns to the same place.
                 Box(Modifier.fillMaxSize()) {
                     CompositionLocalProvider(LocalPlaybackSuspended provides settingsOpen) {

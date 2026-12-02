@@ -159,14 +159,14 @@ fun ZScoreCalculatorScreen(modifier: Modifier = Modifier) {
 
         EchoCard {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NumberField(
+                EchoNumberField(
                     value = weightText,
                     onValueChange = { weightText = it },
                     label = stringResource(R.string.zscore_weight),
                     isError = weightText.isNotBlank() && weight == null,
                     modifier = Modifier.weight(1f)
                 )
-                NumberField(
+                EchoNumberField(
                     value = heightText,
                     onValueChange = { heightText = it },
                     label = stringResource(R.string.zscore_height),
@@ -215,7 +215,7 @@ fun ZScoreCalculatorScreen(modifier: Modifier = Modifier) {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            NumberField(
+            EchoNumberField(
                 value = measuredText,
                 onValueChange = { measuredText = it },
                 label = stringResource(R.string.zscore_measured),
@@ -348,30 +348,6 @@ private fun ResultCard(structure: CardiacStructure, bsa: Double?, measured: Doub
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-}
-
-@Composable
-private fun NumberField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    isError: Boolean,
-    modifier: Modifier = Modifier,
-    imeAction: ImeAction = ImeAction.Next
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { input ->
-            if (input.length <= 7 && input.all { it.isDigit() || it == '.' || it == ',' || it == '\u066B' }) {
-                onValueChange(input)
-            }
-        },
-        label = { Text(label) },
-        singleLine = true,
-        isError = isError,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
-        modifier = modifier
-    )
 }
 
 @Composable

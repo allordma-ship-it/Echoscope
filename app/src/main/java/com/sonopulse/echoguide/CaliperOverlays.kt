@@ -1,6 +1,5 @@
 package com.sonopulse.echoguide
 
-import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -35,7 +34,9 @@ import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -50,7 +51,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -563,28 +563,22 @@ internal fun CaliperToggle(enabled: Boolean, onToggle: () -> Unit, modifier: Mod
     }
 }
 
-/** Persists the Caliper ON/OFF choice (SharedPreferences, offline). */
-internal object CaliperPreferences {
-    private const val PREFS = "echoscope_prefs"
-    private const val KEY = "caliper_overlay"
+/** The persisted Caliper ON/OFF choice (DataStore, [com.sonopulse.echoguide.features.settings.SettingsRepository]). */
+@Immutable
+class CaliperSetting(val enabled: Boolean, val onToggle: () -> Unit)
 
-    fun load(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY, true)
+/**
+ * Provided by the app root from the already loaded settings, so the cockpit never reads disk on the
+ * main thread and never flashes the wrong state. Null (previews, tests) = an in-memory switch.
+ */
+val LocalCaliperSetting = staticCompositionLocalOf<CaliperSetting?> { null }
 
-    fun save(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, enabled).apply()
-    }
-}
-
-/** Caliper ON/OFF state, restored from and saved to [CaliperPreferences]. */
+/** Caliper ON/OFF state and its toggle (persisted through [LocalCaliperSetting] when provided). */
 @Composable
 internal fun rememberCaliperEnabled(): Pair<Boolean, () -> Unit> {
-    val context = LocalContext.current
-    val state: MutableState<Boolean> = remember { mutableStateOf(CaliperPreferences.load(context)) }
-    return state.value to {
-        state.value = !state.value
-        CaliperPreferences.save(context, state.value)
-    }
+    val provided = LocalCaliperSetting.current
+    var local by rememberSaveable { mutableStateOf(true) }
+    return if (provided != null) provided.enabled to provided.onToggle else local to { local = !local }
 }
 
 /**
