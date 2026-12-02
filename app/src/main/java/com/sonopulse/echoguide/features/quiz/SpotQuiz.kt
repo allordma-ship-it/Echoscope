@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -260,25 +261,30 @@ fun SpotQuizScreen(protocol: EchoProtocol, language: AppLanguage, modifier: Modi
 private fun SpotMedia(question: SpotQuestion) {
     val context = LocalContext.current
     val player = rememberEchoPlayer(suspended = !question.isLoop)
+    val aspect = question.aspect.coerceIn(0.8f, 2.0f)
+    val maxMediaWidth = minOf(520f, androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.48f * aspect).coerceAtLeast(220f).dp
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(question.aspect.coerceIn(0.8f, 2.0f))
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color.Black)
-        ) {
-            if (question.isLoop) {
-                val loop = rememberLoopState(player, question.asset)
-                LoopBox(player, loop, question.asset, attached = true, modifier = Modifier.matchParentSize())
-            } else {
-                AsyncImage(
-                    model = ImageRequest.Builder(context).data(MediaRegistry.assetUri(question.asset)).build(),
-                    contentDescription = stringResource(R.string.quiz_spot_question_pathology),
-                    imageLoader = remember(context) { EchoImages.loader(context) },
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.matchParentSize()
-                )
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .widthIn(max = maxMediaWidth)
+                    .fillMaxWidth()
+                    .aspectRatio(aspect)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.Black)
+            ) {
+                if (question.isLoop) {
+                    val loop = rememberLoopState(player, question.asset)
+                    LoopBox(player, loop, question.asset, attached = true, modifier = Modifier.matchParentSize())
+                } else {
+                    AsyncImage(
+                        model = ImageRequest.Builder(context).data(MediaRegistry.assetUri(question.asset)).build(),
+                        contentDescription = stringResource(R.string.quiz_spot_question_pathology),
+                        imageLoader = remember(context) { EchoImages.loader(context) },
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.matchParentSize()
+                    )
+                }
             }
         }
     }
