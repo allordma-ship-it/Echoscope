@@ -1,11 +1,11 @@
-# EchoScope CI – runs only for the EchoScope branch (main holds a different app).
+# EchoScope CI – tests, lint, release build and licence gate for EchoScope.
 name: EchoScope CI
 
 on:
   push:
-    branches: [ccr-3d642cc4-debefn]
+    branches: [main]
   pull_request:
-    branches: [ccr-3d642cc4-debefn]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
