@@ -154,6 +154,26 @@ class AppNavigationTest {
     }
 
     @Test
+    fun spotQuizAnswersAndScoresInArabic() {
+        launch(AppLanguage.AR)
+        compose.onNodeWithContentDescription("اختبار التعرّف").performClick()
+        settle()
+        compose.onNodeWithText("0\u2069 / \u20660\u2069 صحيحة", substring = true).assertExists()
+        val inDialog = androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())
+        // Mode chip "Views" (the bottom-bar tab behind the dialog has the same name).
+        compose.onNode(inDialog and androidx.compose.ui.test.hasText("المقاطع")).performClick()
+        settle()
+        compose.onNodeWithText("ما هذا المقطع القياسي؟").assertExists()
+        // Answer with the first option (after the three mode chips); one question is then answered.
+        assertTrue(compose.onAllNodes(inDialog).fetchSemanticsNodes().size >= 8)
+        compose.onAllNodes(inDialog)[3].performClick()
+        settle()
+        compose.onNodeWithText("/ \u20661\u2069 صحيحة", substring = true).assertExists()
+        compose.onNodeWithText("التالي").assertExists()
+        dialogScreenshot("spot_quiz_ar")
+    }
+
+    @Test
     fun globalSearchOpensAGuidedStepInArabic() {
         launch(AppLanguage.AR)
         compose.onNodeWithContentDescription("بحث").performClick()

@@ -1,5 +1,9 @@
 package com.sonopulse.echoguide
 
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -97,15 +101,34 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
         val item = media.getOrNull(index)
         // One player for every loop of every case (a single hardware decoder), paused while a still is
         // shown; none at all when the cases have stills only.
+        // "Compare with normal": the first standard view of the case beside the finding.
+        val normalView = remember(case.id) { case.views.firstNotNullOfOrNull { id -> protocol.allViews.firstOrNull { it.id == id } } }
+        var compare by rememberSaveable(case.id) { mutableStateOf(false) }
+        val comparing = compare && normalView != null
         val hasLoops = remember(cases) { cases.any { c -> c.media.any { it.isLoop } } }
-        val player = if (hasLoops) rememberEchoPlayer() else null
-        val showsLoop = item?.isLoop == true
+        val player = if (hasLoops || comparing) rememberEchoPlayer() else null
+        val showsLoop = item?.isLoop == true || comparing
         LaunchedEffect(player, showsLoop) {
             if (!showsLoop) player?.pause()
         }
+        if (normalView != null && item != null) {
+            Text(
+                (if (comparing) "◧ " else "◨ ") + stringResource(R.string.pathology_compare),
+                color = if (comparing) Color.White else EchoNormal,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (comparing) EchoPrimaryFill else Color.Transparent)
+                    .border(1.dp, EchoNormal.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+                    .clickable { compare = !compare }
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            )
+        }
         if (item != null) {
-            // Imaging keeps its left-to-right orientation in Arabic.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            if (comparing && player != null) {
+                CompareWithNormal(player, normalView!!, item, language)
+            } else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -167,4 +190,95 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
             }
         }
     }
+}
+
+/** Which side of the comparison plays on the gallery's single player. */
+private enum class CompareSide { NORMAL, PATHOLOGY }
+
+/**
+ * Side-by-side comparison of the normal [view] loop and the pathology [item]. Only ONE loop plays
+ * at a time on the shared player (a single hardware decoder): tapping the other side captures the
+ * current frame, keeps it as a still on this side and starts that side's loop. A pathology still
+ * image is shown as is, so the normal loop simply plays beside it.
+ */
+@Composable
+private fun CompareWithNormal(player: androidx.media3.exoplayer.ExoPlayer, view: EchoView, item: CaseMedia, language: AppLanguage) {
+    val context = LocalContext.current
+    val imageLoader = remember(context) { EchoImages.loader(context) }
+    var activeName by rememberSaveable(view.id, item.asset) {
+        mutableStateOf(if (item.isLoop) CompareSide.PATHOLOGY.name else CompareSide.NORMAL.name)
+    }
+    val active = CompareSide.valueOf(activeName)
+    val stills = remember(view.id, item.asset) { mutableStateMapOf<CompareSide, androidx.compose.ui.graphics.ImageBitmap>() }
+    val activeAsset = if (active == CompareSide.NORMAL) view.videoAsset else item.asset
+    val loop = rememberLoopState(player, activeAsset)
+    fun activate(side: CompareSide) {
+        if (side == active) return
+        loop.captureFrame()?.let { stills[active] = it.asImageBitmap() }
+        activeName = side.name
+    }
+
+    @Composable
+    fun Pane(side: CompareSide, label: String, modifier: Modifier) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, color = if (side == CompareSide.NORMAL) EchoNormal else EchoCritical, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold, maxLines = 1)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(if (side == CompareSide.PATHOLOGY) item.aspect.coerceIn(0.6f, 2.2f) else 4f / 3f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color.Black)
+                    .border(
+                        1.5.dp,
+                        if (side == active) (if (side == CompareSide.NORMAL) EchoNormal else EchoCritical) else Color.Transparent,
+                        RoundedCornerShape(10.dp)
+                    )
+                    .clickable { activate(side) }
+            ) {
+                val isStillImage = side == CompareSide.PATHOLOGY && !item.isLoop
+                when {
+                    isStillImage -> AsyncImage(
+                        model = ImageRequest.Builder(context).data(MediaRegistry.assetUri(item.asset)).build(),
+                        contentDescription = item.caption.get(language),
+                        imageLoader = imageLoader,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.matchParentSize()
+                    )
+                    side == active -> LoopBox(player, loop, activeAsset, attached = true, modifier = Modifier.matchParentSize())
+                    else -> {
+                        stills[side]?.let {
+                            Image(it, contentDescription = label, contentScale = ContentScale.Fit, modifier = Modifier.matchParentSize())
+                        }
+                        Text(
+                            "▶ " + stringResource(R.string.pathology_compare_tap),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color.Black.copy(alpha = 0.6f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // Imaging keeps its left-to-right orientation in Arabic: normal always on the left.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            Pane(CompareSide.NORMAL, stringResource(R.string.pathology_compare_normal, view.title.get(language)), Modifier.weight(1f))
+            Pane(CompareSide.PATHOLOGY, stringResource(R.string.pathology_compare_case), Modifier.weight(1f))
+        }
+    }
+    Text(stringResource(R.string.pathology_compare_hint), color = EchoMuted, style = MaterialTheme.typography.labelSmall)
+    // Licence credit of the normal loop (the pathology credit follows below the comparison).
+    val src = view.videoSource
+    Text(
+        if (src.isSimulated) stringResource(R.string.player_simulated_note)
+        else stringResource(R.string.player_real_credit, src.author.orEmpty(), src.license.orEmpty(), src.platform),
+        color = EchoMuted, style = MaterialTheme.typography.labelSmall
+    )
 }

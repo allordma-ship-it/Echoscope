@@ -314,7 +314,9 @@ internal fun CaliperPracticeLayer(
     videoAspect: Float,
     captureFrame: () -> Bitmap?,
     modifier: Modifier = Modifier,
-    onTap: (() -> Unit)? = null
+    onTap: (() -> Unit)? = null,
+    /** False during the measurement quiz until "Check": the reference line is not revealed. */
+    showReference: Boolean = true
 ) {
     val textMeasurer = rememberTextMeasurer()
     var drag by remember { mutableStateOf<Pair<Grab, Offset>?>(null) }
@@ -375,7 +377,7 @@ internal fun CaliperPracticeLayer(
         overlays.forEachIndexed { i, o ->
             val reference = o.video
             val moved = practice[practiceKey(keyPrefix, i)]
-            if (moved != null && isNormalizedBox(reference)) drawReferenceGhost(reference!!, rect)
+            if (showReference && moved != null && isNormalizedBox(reference)) drawReferenceGhost(reference!!, rect)
             val c = current(i) ?: return@forEachIndexed
             drawCaliperOverlay(o, c, rect, textMeasurer)
             if (o.type == CaliperOverlay.LINE && isNormalizedBox(c)) {

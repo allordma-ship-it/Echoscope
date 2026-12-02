@@ -983,8 +983,29 @@ private fun VideoOverlay(
 ) {
     val overlays = step?.overlays.orEmpty()
     val practising = practiceActive(step, loop, caliperOn)
+    // "Test your measurement": the step's caliper lines start at a neutral position, the reference
+    // stays hidden until "Check", then each caliper is scored against it.
+    val quizIndices = remember(overlays) { MeasurementQuiz.quizIndices(overlays) }
+    var quizOn by remember(practicePrefix) { mutableStateOf(false) }
+    var quizScores by remember(practicePrefix) { mutableStateOf<Map<Int, CaliperScore>?>(null) }
+    val startQuiz: () -> Unit = {
+        quizIndices.forEachIndexed { n, i ->
+            practice[practiceKey(practicePrefix, i)] = MeasurementQuiz.startPosition(n, quizIndices.size)
+        }
+        quizScores = null
+        quizOn = true
+    }
+    val endQuiz: () -> Unit = {
+        quizIndices.forEach { practice.remove(practiceKey(practicePrefix, it)) }
+        quizScores = null
+        quizOn = false
+    }
     FullScreenDialog(onDismiss) {
-        OverlayStatusRow(loop.frozenPhase, overlays.isNotEmpty(), caliperOn, onToggleCaliper, onResetPractice)
+        OverlayStatusRow(
+            loop.frozenPhase, overlays.isNotEmpty(), caliperOn, onToggleCaliper,
+            onResetPractice = if (quizOn) null else onResetPractice,
+            onStartQuiz = if (practising && !quizOn && quizIndices.isNotEmpty()) startQuiz else null
+        )
         ZoomBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
             LoopBox(player, loop, assetPath, attached = true, modifier = Modifier.fillMaxSize(), compactFallback = false)
             if (practising) {
@@ -994,11 +1015,26 @@ private fun VideoOverlay(
                     keyPrefix = practicePrefix,
                     videoAspect = loop.videoAspect,
                     captureFrame = loop::captureFrame,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    showReference = !quizOn || quizScores != null
                 )
-            } else if (videoCaliperVisible(step, loop, caliperOn) && loop.videoAspect > 0f) {
+            } else if (!quizOn && videoCaliperVisible(step, loop, caliperOn) && loop.videoAspect > 0f) {
                 CaliperCanvas(overlays, { it.video }, loop.videoAspect, Modifier.fillMaxSize())
             }
+        }
+        if (quizOn) {
+            MeasurementQuizPanel(
+                overlays = overlays,
+                scores = quizScores,
+                onCheck = {
+                    quizScores = quizIndices.associateWith { i ->
+                        val reference = overlays[i].video!!
+                        MeasurementQuiz.score(reference, practice[practiceKey(practicePrefix, i)] ?: reference, loop.videoAspect)
+                    }
+                },
+                onRetry = startQuiz,
+                onExit = endQuiz
+            )
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
@@ -1152,6 +1188,22 @@ private fun ColorToggleChip(colorLoop: ColorLoop?, onCycle: () -> Unit) {
     )
 }
 
+/** Starts "Test your measurement" on the frozen frame. */
+@Composable
+private fun QuizStartChip(onClick: () -> Unit) {
+    Text(
+        "✎ " + stringResource(R.string.quiz_measure_start),
+        color = EchoOnAccent,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .clip(RoundedCornerShape(11.dp))
+            .background(EchoPrimaryFill)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 9.dp, vertical = 4.dp)
+    )
+}
+
 /** Frozen-phase badge and Caliper ON/OFF toggle above a full-screen overlay. */
 @Composable
 private fun OverlayStatusRow(
@@ -1159,7 +1211,8 @@ private fun OverlayStatusRow(
     hasCaliper: Boolean,
     caliperOn: Boolean,
     onToggleCaliper: () -> Unit,
-    onResetPractice: (() -> Unit)? = null
+    onResetPractice: (() -> Unit)? = null,
+    onStartQuiz: (() -> Unit)? = null
 ) {
     if (frozenPhase == null && !hasCaliper) return
     Row(
@@ -1169,6 +1222,7 @@ private fun OverlayStatusRow(
     ) {
         frozenPhase?.let { FrozenBadge(it) }
         Spacer(Modifier.weight(1f))
+        if (onStartQuiz != null) QuizStartChip(onStartQuiz)
         if (onResetPractice != null) CaliperResetChip(onResetPractice)
         if (hasCaliper) CaliperToggle(caliperOn, onToggleCaliper)
     }

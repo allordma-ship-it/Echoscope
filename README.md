@@ -16,6 +16,10 @@ Arabic (RTL). Package `com.sonopulse.echoguide`, minSdk 26, targetSdk 35.
   for MR and TR (ASE 2017), sPAP / RVSP, diastolic function (ASE/EACVI 2016 algorithms A and B),
   MVA by PHT, and pediatric Z-scores from the PHN Normal Echocardiogram Database (Lopez et al.,
   Circ Cardiovasc Imaging 2017) incl. coronary arteries with the AHA 2017 Kawasaki classification.
+- **Learning modes**: "Test your measurement" (place the caliper on the frozen frame, then check
+  length and end-point accuracy against the reference), a spot quiz (name the view or the
+  pathology from a real loop) and a side-by-side "compare with normal" in the pathology gallery
+  (one shared player, the other side keeps its last frame).
 - **Global offline search** across views, steps, normal values, valves, pathology and calculators.
 - **Reference values** and guideline sources; light / dark theme; works fully offline.
 

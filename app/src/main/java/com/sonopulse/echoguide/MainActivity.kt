@@ -59,6 +59,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.sonopulse.echoguide.features.settings.SettingsViewModel
 import com.sonopulse.echoguide.features.search.GlobalSearchDialog
 import com.sonopulse.echoguide.features.search.SearchTarget
+import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Search
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -222,6 +223,7 @@ private fun EchoScopeScaffold(language: AppLanguage) {
     var calculatorRequest by rememberSaveable { mutableIntStateOf(0) }
     var pathologyCaseId by rememberSaveable { mutableStateOf<String?>(null) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var spotQuizOpen by rememberSaveable { mutableStateOf(false) }
     val openView: (String) -> Unit = { id ->
         lastViewId = id
         openViewId = id
@@ -259,6 +261,13 @@ private fun EchoScopeScaffold(language: AppLanguage) {
                 GlobalSearchDialog(ready.protocol, language, onDismiss = { searchOpen = false }, onOpen = openSearchTarget)
             }
         }
+        if (spotQuizOpen) {
+            (rememberProtocolState() as? ProtocolState.Ready)?.let { ready ->
+                FullScreenDialog(onDismiss = { spotQuizOpen = false }) {
+                    SpotQuizScreen(ready.protocol, language, Modifier.weight(1f))
+                }
+            }
+        }
         pathologyCaseId?.let { caseId ->
             (rememberProtocolState() as? ProtocolState.Ready)?.let { ready ->
                 val case = ready.protocol.pathology.firstOrNull { it.id == caseId }
@@ -272,7 +281,7 @@ private fun EchoScopeScaffold(language: AppLanguage) {
             }
         }
     }
-    val covered = LocalPlaybackSuspended.current || searchOpen || pathologyCaseId != null
+    val covered = LocalPlaybackSuspended.current || searchOpen || pathologyCaseId != null || spotQuizOpen
 
     val detailId = openViewId
     // A view opened from Schnitte or from the valve assessment; Back returns to that tab.
@@ -297,7 +306,7 @@ private fun EchoScopeScaffold(language: AppLanguage) {
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (destination != EchoDestination.GUIDED) {
-                EchoTopBar(onSearch = { searchOpen = true })
+                EchoTopBar(onSearch = { searchOpen = true }, onQuiz = { spotQuizOpen = true })
             } else {
                 Spacer(Modifier.statusBarsPadding())
             }
@@ -568,7 +577,7 @@ private fun ViewCard(view: EchoView, language: AppLanguage, highlighted: Boolean
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun EchoTopBar(onSearch: (() -> Unit)? = null) {
+private fun EchoTopBar(onSearch: (() -> Unit)? = null, onQuiz: (() -> Unit)? = null) {
     val openSettings = LocalOpenSettings.current
     Row(
         modifier = Modifier
@@ -589,6 +598,11 @@ private fun EchoTopBar(onSearch: (() -> Unit)? = null) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+        if (onQuiz != null) {
+            IconButton(onClick = onQuiz) {
+                Icon(Icons.Filled.Quiz, contentDescription = stringResource(R.string.quiz_spot_open), tint = EchoText)
+            }
         }
         if (onSearch != null) {
             IconButton(onClick = onSearch) {
