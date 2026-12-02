@@ -18,6 +18,18 @@ android {
         vectorDrawables { useSupportLibrary = true }
     }
 
+    signingConfigs {
+        // Fixed key for installable TEST builds (debug), shared by CI and local builds so a new
+        // version installs over the previous one. Not secret and NOT for the Play Store – a
+        // store release needs its own private upload key, never committed to the repository.
+        getByName("debug") {
+            storeFile = file("signing/echoscope-test.keystore")
+            storePassword = "android"
+            keyAlias = "echoscope-test"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
