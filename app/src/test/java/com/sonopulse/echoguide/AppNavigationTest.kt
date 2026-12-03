@@ -186,7 +186,7 @@ class AppNavigationTest {
         settle()
         dialogScreenshot("search_ar_tapse")
         // first step result → the apical four-chamber cockpit on that step
-        compose.onAllNodes(androidx.compose.ui.test.hasText("خطوة", substring = true))[0].performClick()
+        compose.onAllNodes(androidx.compose.ui.test.hasText("خطوة ·", substring = true))[0].performClick()
         repeat(6) {
             Thread.sleep(100)
             compose.mainClock.advanceTimeBy(300)
