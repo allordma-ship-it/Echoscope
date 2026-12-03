@@ -84,6 +84,17 @@ private val calculatorKeywords = mapOf(
     EchoCalculator.MVA to "mitral stenosis pressure half time pht mitralstenose تضيق الصمام التاجي"
 )
 
+/** Localized group names for pathology cases, matching PathologyGallery. */
+private val pathologyGroupLabels = mapOf(
+    "aortic" to LocalizedText("Aortic valve", "Aortenklappe", "الصمام الأبهري"),
+    "mitral" to LocalizedText("Mitral valve", "Mitralklappe", "الصمام التاجي"),
+    "tricuspid" to LocalizedText("Tricuspid valve / RV / PH", "Trikuspidalklappe / RV / PH", "ثلاثي الشرف / البطين الأيمن"),
+    "cardiomyopathy" to LocalizedText("Cardiomyopathies", "Kardiomyopathien", "اعتلالات العضلة القلبية"),
+    "pericardium" to LocalizedText("Pericardium", "Perikard", "التامور"),
+    "aorta" to LocalizedText("Aorta", "Aorta", "الأبهر"),
+    "congenital" to LocalizedText("Septal defects / shunts", "Septumdefekte / Shunts", "عيوب الحاجز والتحويلات"),
+)
+
 /** Builds the offline index of views, guided steps, normal values, valves, pathology cases and calculators. */
 fun buildSearchIndex(protocol: EchoProtocol, calculatorLabels: Map<EchoCalculator, LocalizedText>): List<SearchEntry> = buildList {
     protocol.allViews.forEach { v ->
@@ -96,6 +107,15 @@ fun buildSearchIndex(protocol: EchoProtocol, calculatorLabels: Map<EchoCalculato
         v.referenceMeasurements.adult.forEach { m ->
             add(SearchEntry(SearchCategory.REFERENCE, m.parameter, joined(v.title, m.normal), SearchTarget.Reference(v.id)))
         }
+        v.referenceMeasurements.pediatric.forEach { m ->
+            add(SearchEntry(
+                SearchCategory.REFERENCE,
+                m.parameter,
+                joined(v.title, m.focus),
+                SearchTarget.Reference(v.id),
+                "pediatric paediatric children kinder pädiatrie أطفال"
+            ))
+        }
     }
     protocol.valves.forEach { valve ->
         add(SearchEntry(SearchCategory.VALVE, valve.title, null, SearchTarget.Valve(valve.id), valve.short))
@@ -104,7 +124,9 @@ fun buildSearchIndex(protocol: EchoProtocol, calculatorLabels: Map<EchoCalculato
         }
     }
     protocol.pathology.forEach { c ->
-        add(SearchEntry(SearchCategory.PATHOLOGY, c.title, null, SearchTarget.Pathology(c.id), c.group))
+        val groupLabel = pathologyGroupLabels[c.group]
+        val extraKeywords = listOfNotNull(c.group, c.findings.en, c.findings.de, c.findings.ar).joinToString(" ")
+        add(SearchEntry(SearchCategory.PATHOLOGY, c.title, groupLabel, SearchTarget.Pathology(c.id), extraKeywords))
     }
     EchoCalculator.entries.forEach { calc ->
         val label = calculatorLabels[calc] ?: LocalizedText(calc.name)
@@ -122,28 +144,32 @@ private fun joined(a: LocalizedText, b: LocalizedText) = LocalizedText(
 /**
  * Ranked results for [query]: every query word must occur (as a word prefix or substring) in the
  * title or the context / keywords. Title matches rank first, prefix before substring.
+ * When [category] is non-null, results are restricted to that category.
  */
-fun searchIndex(index: List<SearchEntry>, query: String, limit: Int = 60): List<SearchEntry> {
+fun searchIndex(index: List<SearchEntry>, query: String, limit: Int = 60, category: SearchCategory? = null): List<SearchEntry> {
     val normalizedQuery = normalizeForSearch(query)
     val tokens = normalizedQuery.split(' ').filter { it.isNotEmpty() }
     if (tokens.isEmpty()) return emptyList()
-    return index.mapNotNull { entry ->
-        // The whole query is the item's name (in one of the languages): that item comes first.
-        var score = if (normalizedQuery in entry.normalizedTitles) 300 else 0
-        for (t in tokens) {
-            score += when {
-                entry.normalizedTitles.any { it.startsWith(t) } -> 100
-                entry.normalizedTitle.contains(" $t") -> 60
-                entry.normalizedTitle.contains(t) -> 40
-                entry.normalizedBody.startsWith(t) || entry.normalizedBody.contains(" $t") -> 20
-                entry.normalizedBody.contains(t) -> 10
-                else -> return@mapNotNull null
+    return index.asSequence()
+        .filter { category == null || it.category == category }
+        .mapNotNull { entry ->
+            // The whole query is the item's name (in one of the languages): that item comes first.
+            var score = if (normalizedQuery in entry.normalizedTitles) 300 else 0
+            for (t in tokens) {
+                score += when {
+                    entry.normalizedTitles.any { it.startsWith(t) } -> 100
+                    entry.normalizedTitle.contains(" $t") -> 60
+                    entry.normalizedTitle.contains(t) -> 40
+                    entry.normalizedBody.startsWith(t) || entry.normalizedBody.contains(" $t") -> 20
+                    entry.normalizedBody.contains(t) -> 10
+                    else -> return@mapNotNull null
+                }
             }
+            // Ties: shorter names (more specific) first, then views before steps before values …
+            entry to score * 1000 - entry.normalizedTitle.length.coerceAtMost(500) - entry.category.ordinal
         }
-        // Ties: shorter names (more specific) first, then views before steps before values …
-        entry to score * 1000 - entry.normalizedTitle.length.coerceAtMost(500) - entry.category.ordinal
-    }
         .sortedByDescending { it.second }
         .take(limit)
         .map { it.first }
+        .toList()
 }

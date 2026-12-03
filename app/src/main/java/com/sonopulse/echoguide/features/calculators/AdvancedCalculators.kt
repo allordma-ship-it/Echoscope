@@ -2,16 +2,20 @@ package com.sonopulse.echoguide.features.calculators
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -167,10 +171,18 @@ private fun String.inRange(range: ClosedFloatingPointRange<Double>): Double? = n
 private fun String.invalid(range: ClosedFloatingPointRange<Double>): Boolean = isNotBlank() && inRange(range) == null
 
 @Composable
-private fun SexSelector(sex: Sex, onSex: (Sex) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun SexSelector(sex: Sex, onSex: (Sex) -> Unit, showReset: Boolean = false, onReset: (() -> Unit)? = null) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         FilterChip(selected = sex == Sex.MALE, onClick = { onSex(Sex.MALE) }, label = { Text(stringResource(R.string.calc_sex_male)) })
         FilterChip(selected = sex == Sex.FEMALE, onClick = { onSex(Sex.FEMALE) }, label = { Text(stringResource(R.string.calc_sex_female)) })
+        Spacer(Modifier.weight(1f))
+        if (showReset && onReset != null) {
+            TextButton(onClick = onReset) { Text(stringResource(R.string.zscore_reset)) }
+        }
     }
 }
 
@@ -193,12 +205,21 @@ internal fun LvefCalculator(language: AppLanguage) {
     var sexName by rememberSaveable { mutableStateOf(Sex.MALE.name) }
     val sex = Sex.valueOf(sexName)
     val volumes = 5.0..700.0
+    val edvV = edv.inRange(volumes)
+    val esvV = esv.inRange(volumes)
+    val esvNotSmaller = edvV != null && esvV != null && esvV >= edvV
+    val hasInput = edv.isNotEmpty() || esv.isNotEmpty() || hr.isNotEmpty() || weight.isNotEmpty() || height.isNotEmpty()
     CalcTitle(stringResource(R.string.calc_lvef_title), language, "EF = (EDV − ESV) / EDV · CO = SV × HR · CI = CO / BSA")
     EchoCard {
-        SexSelector(sex) { sexName = it.name }
+        SexSelector(
+            sex = sex,
+            onSex = { sexName = it.name },
+            showReset = hasInput,
+            onReset = { edv = ""; esv = ""; hr = ""; weight = ""; height = "" }
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             EchoNumberField(edv, { edv = it }, "EDV", edv.invalid(volumes), modifier = Modifier.weight(1f), unit = "ml")
-            EchoNumberField(esv, { esv = it }, "ESV", esv.invalid(volumes), modifier = Modifier.weight(1f), unit = "ml")
+            EchoNumberField(esv, { esv = it }, "ESV", esv.invalid(volumes) || esvNotSmaller, modifier = Modifier.weight(1f), unit = "ml")
         }
         Text(stringResource(R.string.calc_lvef_optional), style = MaterialTheme.typography.labelMedium, color = EchoMuted)
         EchoNumberField(hr, { hr = it }, stringResource(R.string.calc_heart_rate), hr.invalid(20.0..250.0), unit = "/min")
@@ -209,8 +230,6 @@ internal fun LvefCalculator(language: AppLanguage) {
                 ImeAction.Done, Modifier.weight(1f), unit = "cm")
         }
     }
-    val edvV = edv.inRange(volumes)
-    val esvV = esv.inRange(volumes)
     val w = weight.inRange(2.0..300.0)
     val h = height.inRange(40.0..250.0)
     val bsa = if (w != null && h != null) AdvancedEchoCalc.mostellerBsa(w, h) else null
@@ -256,10 +275,16 @@ internal fun LvMassCalculator(language: AppLanguage) {
     val sex = Sex.valueOf(sexName)
     val wall = 0.3..3.0
     val cavity = 2.0..9.0
+    val hasInput = ivs.isNotEmpty() || lvid.isNotEmpty() || pw.isNotEmpty() || weight.isNotEmpty() || height.isNotEmpty()
     CalcTitle(stringResource(R.string.calc_lvmass_title), language,
         "0.8 × 1.04 × [(IVSd + LVIDd + LVPWd)³ − LVIDd³] + 0.6 g · RWT = 2·LVPWd / LVIDd")
     EchoCard {
-        SexSelector(sex) { sexName = it.name }
+        SexSelector(
+            sex = sex,
+            onSex = { sexName = it.name },
+            showReset = hasInput,
+            onReset = { ivs = ""; lvid = ""; pw = ""; weight = ""; height = "" }
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             EchoNumberField(ivs, { ivs = it }, "IVSd", ivs.invalid(wall), modifier = Modifier.weight(1f), unit = "cm")
             EchoNumberField(lvid, { lvid = it }, "LVIDd", lvid.invalid(cavity), modifier = Modifier.weight(1f), unit = "cm")
@@ -308,13 +333,24 @@ internal fun PisaCalculator(language: AppLanguage, initialValve: RegurgitantValv
     var vti by rememberSaveable { mutableStateOf("") }
     var valveName by rememberSaveable { mutableStateOf(initialValve.name) }
     val valve = RegurgitantValve.valueOf(valveName)
+    val hasInput = radius.isNotEmpty() || aliasing.isNotEmpty() || vmax.isNotEmpty() || vti.isNotEmpty()
     CalcTitle(stringResource(R.string.calc_pisa_title), language, "EROA = 2πr² · Va / Vmax · RVol = EROA · VTI")
     EchoCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             FilterChip(selected = valve == RegurgitantValve.MITRAL, onClick = { valveName = RegurgitantValve.MITRAL.name },
                 label = { Text(stringResource(R.string.calc_valve_mr)) })
             FilterChip(selected = valve == RegurgitantValve.TRICUSPID, onClick = { valveName = RegurgitantValve.TRICUSPID.name },
                 label = { Text(stringResource(R.string.calc_valve_tr)) })
+            Spacer(Modifier.weight(1f))
+            if (hasInput) {
+                TextButton(onClick = { radius = ""; aliasing = ""; vmax = ""; vti = "" }) {
+                    Text(stringResource(R.string.zscore_reset))
+                }
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             EchoNumberField(radius, { radius = it }, stringResource(R.string.calc_pisa_radius), radius.invalid(0.1..2.0),

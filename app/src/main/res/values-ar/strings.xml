@@ -244,6 +244,7 @@
     <string name="search_cat_valve">صمام</string>
     <string name="search_cat_pathology">حالة مرضية</string>
     <string name="search_cat_calculator">حاسبة</string>
+    <string name="search_cat_all">الكل</string>
     <string name="ecg_scrub_hint">تخطيط القلب: اسحب لتمرير المقطع إطاراً إطاراً، أو انقر للانتقال</string>
     <string name="calc_tab_lvef">الكسر القذفي (سيمبسون)</string>
     <string name="calc_tab_lvmass">كتلة البطين الأيسر / RWT</string>
@@ -334,6 +335,7 @@
     <string name="quiz_spot_correct">إجابة صحيحة!</string>
     <string name="quiz_spot_wrong">ليست صحيحة – الإجابة: %1$s</string>
     <string name="quiz_spot_next">التالي</string>
+    <string name="quiz_spot_reset">إعادة ضبط النتيجة</string>
     <string name="pathology_compare">قارن بالطبيعي</string>
     <string name="pathology_compare_normal">طبيعي · %1$s</string>
     <string name="pathology_compare_case">الحالة المرضية</string>

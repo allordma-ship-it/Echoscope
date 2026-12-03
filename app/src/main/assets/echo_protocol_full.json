@@ -96,7 +96,9 @@
                   "ar": "سماكة الجدار الحر للبطين الأيمن (نهاية الانبساط)"
                 },
                 "normal": {
-                  "en": "≤ 5 mm"
+                  "en": "≤ 5 mm",
+                  "de": "≤ 5 mm",
+                  "ar": "≤ 5 ملم"
                 },
                 "note": {
                   "en": "> 5 mm suggests RV hypertrophy / pressure overload",
@@ -621,7 +623,9 @@
                   "ar": "قطر الوريد الأجوف السفلي (نهاية الزفير)"
                 },
                 "normal": {
-                  "en": "≤ 2.1 cm"
+                  "en": "≤ 2.1 cm",
+                  "de": "≤ 2,1 cm",
+                  "ar": "≤ 2.1 سم"
                 },
                 "note": {
                   "en": "Measured 1–2 cm proximal to the RA junction, perpendicular to the long axis",
@@ -636,7 +640,9 @@
                   "ar": "انخماص الأجوف السفلي (الشهيق السريع)"
                 },
                 "normal": {
-                  "en": "> 50 %"
+                  "en": "> 50 %",
+                  "de": "> 50 %",
+                  "ar": "> 50٪"
                 },
                 "note": {
                   "en": "≤ 2.1 cm & > 50 % → RAP 3 mmHg (0–5)",
@@ -651,7 +657,9 @@
                   "ar": "ضغط الأذين الأيمن المقدّر – متوسط"
                 },
                 "normal": {
-                  "en": "8 mmHg (5–10)"
+                  "en": "8 mmHg (5–10)",
+                  "de": "8 mmHg (5–10)",
+                  "ar": "8 ملم زئبق (5–10)"
                 },
                 "note": {
                   "en": "Diameter and collapse discordant",
@@ -666,7 +674,9 @@
                   "ar": "ضغط الأذين الأيمن المقدّر – مرتفع"
                 },
                 "normal": {
-                  "en": "15 mmHg (10–20)"
+                  "en": "15 mmHg (10–20)",
+                  "de": "15 mmHg (10–20)",
+                  "ar": "15 ملم زئبق (10–20)"
                 },
                 "note": {
                   "en": "> 2.1 cm & < 50 % collapse",
@@ -1119,7 +1129,9 @@
             "adult": [
               {
                 "parameter": {
-                  "en": "IVSd"
+                  "en": "IVSd",
+                  "de": "IVSd",
+                  "ar": "IVSd"
                 },
                 "normal": {
                   "en": "0.6–1.0 cm (M) · 0.6–0.9 cm (F)",
@@ -1137,7 +1149,9 @@
               },
               {
                 "parameter": {
-                  "en": "LVIDd"
+                  "en": "LVIDd",
+                  "de": "LVIDd",
+                  "ar": "LVIDd"
                 },
                 "normal": {
                   "en": "4.2–5.8 cm (M) · 3.8–5.2 cm (F)",
@@ -1155,7 +1169,9 @@
               },
               {
                 "parameter": {
-                  "en": "LVPWd"
+                  "en": "LVPWd",
+                  "de": "LVPWd",
+                  "ar": "LVPWd"
                 },
                 "normal": {
                   "en": "0.6–1.0 cm (M) · 0.6–0.9 cm (F)",
@@ -1183,7 +1199,9 @@
                   "ar": "≤ 0.42"
                 },
                 "note": {
-                  "en": "RWT = 2 × LVPWd / LVIDd"
+                  "en": "RWT = 2 × LVPWd / LVIDd",
+                  "de": "RWT = 2 × LVPWd / LVIDd",
+                  "ar": "RWT = 2 × LVPWd / LVIDd"
                 },
                 "phases": [
                   "ED"
@@ -1267,7 +1285,9 @@
             "pediatric": [
               {
                 "parameter": {
-                  "en": "LVIDd / LVPWd / IVSd"
+                  "en": "LVIDd / LVPWd / IVSd",
+                  "de": "LVIDd / LVPWd / IVSd",
+                  "ar": "LVIDd / LVPWd / IVSd"
                 },
                 "focus": {
                   "en": "BSA-indexed Z-scores; Z > +2 suggests dilatation or hypertrophy.",
@@ -1989,7 +2009,9 @@
                   "ar": "زمن التسارع في الشريان الرئوي"
                 },
                 "normal": {
-                  "en": "> 130 ms"
+                  "en": "> 130 ms",
+                  "de": "> 130 ms",
+                  "ar": "> 130 مللي ثانية"
                 },
                 "note": {
                   "en": "< 105 ms or mid-systolic notching suggests elevated PVR",
@@ -2589,10 +2611,14 @@
                   "ar": "نسبة التقصّر الكسري"
                 },
                 "normal": {
-                  "en": "25–43 %"
+                  "en": "25–43 %",
+                  "de": "25–43 %",
+                  "ar": "25–43٪"
                 },
                 "note": {
-                  "en": "FS = (LVIDd − LVIDs) / LVIDd"
+                  "en": "FS = (LVIDd − LVIDs) / LVIDd",
+                  "de": "FS = (LVIDd − LVIDs) / LVIDd",
+                  "ar": "FS = (LVIDd − LVIDs) / LVIDd"
                 },
                 "phases": [
                   "ED",
@@ -3248,7 +3274,8 @@
                 },
                 "normal": {
                   "en": "52–72 % (M) · 54–74 % (F)",
-                  "ar": "52–72٪ (ذكور) · 54–74٪ (إناث)"
+                  "ar": "52–72٪ (ذكور) · 54–74٪ (إناث)",
+                  "de": "52–72 % (M) · 54–74 % (F)"
                 },
                 "note": {
                   "en": "Trace endocardium in end-diastole and end-systole; A4C + A2C",
@@ -3262,7 +3289,9 @@
               },
               {
                 "parameter": {
-                  "en": "TAPSE"
+                  "en": "TAPSE",
+                  "de": "TAPSE",
+                  "ar": "TAPSE"
                 },
                 "normal": {
                   "en": "≥ 1.7 cm",
@@ -3277,7 +3306,9 @@
               },
               {
                 "parameter": {
-                  "en": "RV S' (TDI)"
+                  "en": "RV S' (TDI)",
+                  "de": "RV S' (TDI)",
+                  "ar": "RV S' (TDI)"
                 },
                 "normal": {
                   "en": "≥ 9.5 cm/s",
@@ -3337,7 +3368,9 @@
                   "ar": "متوسط E/e'"
                 },
                 "normal": {
-                  "en": "< 14"
+                  "en": "< 14",
+                  "de": "< 14",
+                  "ar": "< 14"
                 },
                 "note": {
                   "en": "Septal e' ≥ 7 cm/s, lateral e' ≥ 10 cm/s",
@@ -3370,7 +3403,8 @@
                 },
                 "normal": {
                   "en": "≤ 18 cm²",
-                  "ar": "≤ 18 سم²"
+                  "ar": "≤ 18 سم²",
+                  "de": "≤ 18 cm²"
                 },
                 "note": {
                   "en": "End-systole",
@@ -4205,7 +4239,8 @@
                 },
                 "normal": {
                   "en": "< 10 mmHg",
-                  "ar": "< 10 ملم زئبق"
+                  "ar": "< 10 ملم زئبق",
+                  "de": "< 10 mmHg"
                 },
                 "note": {
                   "en": "≥ 40 mmHg severe AS",
@@ -4215,11 +4250,14 @@
               },
               {
                 "parameter": {
-                  "en": "LVOT VTI (PW)"
+                  "en": "LVOT VTI (PW)",
+                  "de": "LVOT VTI (PW)",
+                  "ar": "LVOT VTI (PW)"
                 },
                 "normal": {
                   "en": "18–22 cm",
-                  "ar": "18–22 سم"
+                  "ar": "18–22 سم",
+                  "de": "18–22 cm"
                 },
                 "note": {
                   "en": "Sample volume 0.5 cm proximal to AV; < 15 cm low output",
@@ -4256,7 +4294,9 @@
                   "ar": "≈ 60–100 مل (SVi > 35 مل/م²)"
                 },
                 "note": {
-                  "en": "SV = π × (LVOT d/2)² × LVOT VTI"
+                  "en": "SV = π × (LVOT d/2)² × LVOT VTI",
+                  "de": "SV = π × (LVOT d/2)² × LVOT VTI",
+                  "ar": "SV = π × (LVOT d/2)² × LVOT VTI"
                 }
               },
               {
@@ -4722,7 +4762,8 @@
                 },
                 "normal": {
                   "en": "52–72 % (M) · 54–74 % (F)",
-                  "ar": "52–72٪ (ذكور) · 54–74٪ (إناث)"
+                  "ar": "52–72٪ (ذكور) · 54–74٪ (إناث)",
+                  "de": "52–72 % (M) · 54–74 % (F)"
                 },
                 "note": {
                   "en": "Use A2C tracing for the second plane",
@@ -5652,7 +5693,8 @@
                 },
                 "normal": {
                   "en": "< 20 mmHg",
-                  "ar": "< 20 ملم زئبق"
+                  "ar": "< 20 ملم زئبق",
+                  "de": "< 20 mmHg"
                 },
                 "note": {
                   "en": "Gradient ≥ 20 mmHg with diastolic tail → haemodynamically significant",

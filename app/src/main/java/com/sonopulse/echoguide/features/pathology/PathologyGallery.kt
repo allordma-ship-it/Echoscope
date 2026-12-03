@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -150,24 +151,29 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
             if (comparing && player != null) {
                 CompareWithNormal(player, normalView!!, item, language)
             } else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(item.aspect.coerceIn(0.6f, 2.2f))
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.Black)
-                ) {
-                    if (item.isLoop && player != null) {
-                        val loop = rememberLoopState(player, item.asset)
-                        LoopBox(player, loop, item.asset, attached = true, modifier = Modifier.matchParentSize())
-                    } else {
-                        AsyncImage(
-                            model = ImageRequest.Builder(context).data(MediaRegistry.assetUri(item.asset)).build(),
-                            contentDescription = item.caption.get(language),
-                            imageLoader = imageLoader,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.matchParentSize()
-                        )
+                val aspect = item.aspect.coerceIn(0.6f, 2.2f)
+                val maxMediaWidth = minOf(520f, androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.52f * aspect).coerceAtLeast(220f).dp
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = maxMediaWidth)
+                            .fillMaxWidth()
+                            .aspectRatio(aspect)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.Black)
+                    ) {
+                        if (item.isLoop && player != null) {
+                            val loop = rememberLoopState(player, item.asset)
+                            LoopBox(player, loop, item.asset, attached = true, modifier = Modifier.matchParentSize())
+                        } else {
+                            AsyncImage(
+                                model = ImageRequest.Builder(context).data(MediaRegistry.assetUri(item.asset)).build(),
+                                contentDescription = item.caption.get(language),
+                                imageLoader = imageLoader,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.matchParentSize()
+                            )
+                        }
                     }
                 }
             }
