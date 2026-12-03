@@ -1,5 +1,103 @@
 {
- "_comment": "Hand-maintained input for scripts/build_media_registry.py. 'replacements': original asset path -> substitute asset path (the app then loads the substitute). 'assets': registry entries for new, commercially licensed files (same fields as media_registry.json; licence must be verified). Both are empty today: the app uses every original file.",
- "replacements": {},
- "assets": []
+ "_comment": "Hand-maintained input for scripts/build_media_registry.py. Currently maps 8 low-res ECHOpedia pathology clips to sharper POCUS Atlas (CC BY-NC 4.0) loops under media/pocus_hd/. For a commercial release, run `python3 scripts/revert_noncommercial_hd.py` (or swap paths to media/commercial/ and run `python3 scripts/build_media_registry.py`).",
+ "replacements": {
+  "pathology/severe_aortic_valve_stenosis_e00261.mp4": "media/pocus_hd/as_severe.mp4",
+  "pathology/severe_aortic_regurgitation_e00179.mp4": "media/pocus_hd/ar_moderate.mp4",
+  "pathology/dilated_cardiomyopathy_with_severe_mitral_valve_regurgitation_e00134.mp4": "media/pocus_hd/mr_jet.mp4",
+  "pathology/severe_tricuspid_regurgitation_e00566.mp4": "media/pocus_hd/tr_color.mp4",
+  "pathology/severe_tricuspid_regurgitation_e00567.mp4": "media/pocus_hd/rv_strain_dsign.mp4",
+  "pathology/dilated_cardiomyopathy_e00473.mp4": "media/pocus_hd/dcm_biventricular.mp4",
+  "pathology/pericardial_effusion_e00672.mp4": "media/pocus_hd/cardiac_tamponade.mp4",
+  "pathology/dilated_ascending_aorta_severe_aortic_regurgitation_e00442.mp4": "media/pocus_hd/aortic_root_ar.mp4"
+ },
+ "assets": [
+  {
+   "path": "media/pocus_hd/as_severe.mp4",
+   "type": "video",
+   "source": "The POCUS Atlas",
+   "sourceUrl": "https://www.thepocusatlas.com/valvulopathy",
+   "author": "The POCUS Atlas contributors",
+   "license": "CC BY-NC 4.0",
+   "commercialUse": "NON_COMMERCIAL_ONLY",
+   "originalFilename": "Severe Aortic Stenosis",
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+  },
+  {
+   "path": "media/pocus_hd/ar_moderate.mp4",
+   "type": "video",
+   "source": "The POCUS Atlas",
+   "sourceUrl": "https://www.thepocusatlas.com/valvulopathy",
+   "author": "The POCUS Atlas contributors",
+   "license": "CC BY-NC 4.0",
+   "commercialUse": "NON_COMMERCIAL_ONLY",
+   "originalFilename": "Moderate Aortic Regurgitation",
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+  },
+  {
+   "path": "media/pocus_hd/mr_jet.mp4",
+   "type": "video",
+   "source": "The POCUS Atlas",
+   "sourceUrl": "https://www.thepocusatlas.com/valvulopathy",
+   "author": "The POCUS Atlas contributors",
+   "license": "CC BY-NC 4.0",
+   "commercialUse": "NON_COMMERCIAL_ONLY",
+   "originalFilename": "Mitral Regurgitation Jet",
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+  },
+  {
+   "path": "media/pocus_hd/tr_color.mp4",
+   "type": "video",
+   "source": "The POCUS Atlas",
+   "sourceUrl": "https://www.thepocusatlas.com/valvulopathy",
+   "author": "The POCUS Atlas contributors",
+   "license": "CC BY-NC 4.0",
+   "commercialUse": "NON_COMMERCIAL_ONLY",
+   "originalFilename": "Tricuspid Regurgitation",
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+  },
+  {
+   "path": "media/pocus_hd/rv_strain_dsign.mp4",
+   "type": "video",
+   "source": "The POCUS Atlas",
+   "sourceUrl": "https://www.thepocusatlas.com/echocardiography-2",
+   "author": "The POCUS Atlas contributors",
+   "license": "CC BY-NC 4.0",
+   "commercialUse": "NON_COMMERCIAL_ONLY",
+   "originalFilename": "RV Strain with RV dilation and D-sign on PSSA",
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+  },
+  {
+   "path": "media/pocus_hd/dcm_biventricular.mp4",
+   "type": "video",
+   "source": "The POCUS Atlas",
+   "sourceUrl": "https://www.thepocusatlas.com/echocardiography-2",
+   "author": "The POCUS Atlas contributors",
+   "license": "CC BY-NC 4.0",
+   "commercialUse": "NON_COMMERCIAL_ONLY",
+   "originalFilename": "Biventricular Failure",
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+  },
+  {
+   "path": "media/pocus_hd/cardiac_tamponade.mp4",
+   "type": "video",
+   "source": "The POCUS Atlas",
+   "sourceUrl": "https://www.thepocusatlas.com/echocardiography-2",
+   "author": "The POCUS Atlas contributors",
+   "license": "CC BY-NC 4.0",
+   "commercialUse": "NON_COMMERCIAL_ONLY",
+   "originalFilename": "Cardiac Tamponade Found During RUSH Exam",
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+  },
+  {
+   "path": "media/pocus_hd/aortic_root_ar.mp4",
+   "type": "video",
+   "source": "The POCUS Atlas",
+   "sourceUrl": "https://www.thepocusatlas.com/valvulopathy",
+   "author": "The POCUS Atlas contributors",
+   "license": "CC BY-NC 4.0",
+   "commercialUse": "NON_COMMERCIAL_ONLY",
+   "originalFilename": "Aortic Root Dilation with Aortic Regurgitation",
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+  }
+ ]
 }
