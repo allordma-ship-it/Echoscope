@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -411,38 +413,64 @@ private fun MeasurementGuide(
             }
         }
         Spacer(Modifier.height(6.dp))
-        // 1) Where: the cursor / gate on the real loop
-        Text(stringResource(R.string.valve_where, viewTitle), color = EchoSky, style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(4f / 3f)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.Black)
-        ) {
-            LoopBox(player, loop, meas.loop, attached = true, modifier = Modifier.fillMaxSize())
-            meas.overlay?.let { o ->
-                if (loop.videoAspect > 0f) CaliperCanvas(listOf(o), { it.video }, loop.videoAspect, Modifier.fillMaxSize())
+        val screenHeightDp = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+        val maxLoopWidth = minOf(460f, screenHeightDp * 0.48f * (4f / 3f)).coerceAtLeast(220f).dp
+        val loopBlock: @Composable (Modifier) -> Unit = { colMod ->
+            Column(modifier = colMod, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.valve_where, viewTitle), color = EchoSky, style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold)
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = maxLoopWidth)
+                            .fillMaxWidth()
+                            .aspectRatio(4f / 3f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.Black)
+                    ) {
+                        LoopBox(player, loop, meas.loop, attached = true, modifier = Modifier.fillMaxSize())
+                        meas.overlay?.let { o ->
+                            if (loop.videoAspect > 0f) CaliperCanvas(listOf(o), { it.video }, loop.videoAspect, Modifier.fillMaxSize())
+                        }
+                        meas.nyquistCmS?.let { NyquistBar(it, Modifier.align(Alignment.CenterStart).padding(4.dp).width(44.dp).height(120.dp)) }
+                        Text(
+                            stringResource(if (meas.nyquistCmS != null) R.string.valve_loop_color else R.string.valve_loop_2d),
+                            color = EchoOnAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(6.dp))
+                                .background(if (meas.nyquistCmS != null) EchoCriticalFill else EchoPrimaryFill)
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
             }
-            meas.nyquistCmS?.let { NyquistBar(it, Modifier.align(Alignment.CenterStart).padding(4.dp).width(44.dp).height(120.dp)) }
-            Text(
-                stringResource(if (meas.nyquistCmS != null) R.string.valve_loop_color else R.string.valve_loop_2d),
-                color = EchoOnAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(6.dp))
-                    .background(if (meas.nyquistCmS != null) EchoCriticalFill else EchoPrimaryFill)
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            )
         }
-        // 2) How: the measurement on the trace
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.valve_how), color = EchoSky, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-        val trace = meas.trace
-        if (trace != null) {
-            RealTrace(trace, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)))
-        } else {
-            // No real recording available for this measurement: drawn teaching trace (labelled "Schema").
-            SpectralGuide(meas.spectral, Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(10.dp)))
+        val traceBlock: @Composable (Modifier) -> Unit = { colMod ->
+            Column(modifier = colMod, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.valve_how), color = EchoSky, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                val trace = meas.trace
+                if (trace != null) {
+                    val maxTraceWidth = minOf(460f, screenHeightDp * 0.48f * trace.aspect.coerceIn(0.8f, 2.5f)).coerceAtLeast(220f).dp
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        RealTrace(trace, Modifier.widthIn(max = maxTraceWidth).fillMaxWidth().clip(RoundedCornerShape(10.dp)))
+                    }
+                } else {
+                    // No real recording available for this measurement: drawn teaching trace (labelled "Schema").
+                    SpectralGuide(meas.spectral, Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(10.dp)))
+                }
+            }
+        }
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            if (maxWidth >= 600.dp) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                    loopBlock(Modifier.weight(1f))
+                    traceBlock(Modifier.weight(1f))
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    loopBlock(Modifier.fillMaxWidth())
+                    traceBlock(Modifier.fillMaxWidth())
+                }
+            }
         }
         meas.steps.forEachIndexed { i, step ->
             Row(modifier = Modifier.padding(top = 4.dp)) {

@@ -236,6 +236,7 @@
     <string name="search_cat_valve">Klappe</string>
     <string name="search_cat_pathology">Pathologie</string>
     <string name="search_cat_calculator">Rechner</string>
+    <string name="search_cat_all">Alle</string>
     <string name="ecg_scrub_hint">EKG: ziehen, um den Loop Bild für Bild zu durchfahren, tippen zum Springen</string>
     <string name="calc_tab_lvef">LVEF (Simpson)</string>
     <string name="calc_tab_lvmass">LV-Masse / RWT</string>
@@ -326,6 +327,7 @@
     <string name="quiz_spot_correct">Richtig!</string>
     <string name="quiz_spot_wrong">Leider falsch – richtig ist: %1$s</string>
     <string name="quiz_spot_next">Weiter</string>
+    <string name="quiz_spot_reset">Punktestand zurücksetzen</string>
     <string name="pathology_compare">Mit Normalbefund vergleichen</string>
     <string name="pathology_compare_normal">Normal · %1$s</string>
     <string name="pathology_compare_case">Pathologie</string>

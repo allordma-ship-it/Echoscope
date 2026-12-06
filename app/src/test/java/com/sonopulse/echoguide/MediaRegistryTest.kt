@@ -53,10 +53,16 @@ class MediaRegistryTest {
     }
 
     @Test
-    fun mappingIsIdentityTodaySoTheAppIsUnchanged() {
-        assertTrue("no replacements configured yet", registry.assets.all { it.replacement == null })
+    fun configuredReplacementsResolveToRegisteredAssetsAndOthersStayIdentity() {
+        val registered = registry.assets.map { it.path }.toSet()
         MediaRegistry.install(registry)
-        registry.assets.forEach { assertEquals(it.path, MediaRegistry.resolve(it.path)) }
+        registry.assets.forEach { e ->
+            val expected = e.replacement ?: e.path
+            if (e.replacement != null) {
+                assertTrue("replacement not registered: ${e.replacement}", e.replacement in registered)
+            }
+            assertEquals(expected, MediaRegistry.resolve(e.path))
+        }
         assertEquals("file:///android_asset/loops/apical_4c.mp4", MediaRegistry.assetUri("loops/apical_4c.mp4"))
     }
 

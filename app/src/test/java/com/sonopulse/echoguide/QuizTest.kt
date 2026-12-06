@@ -115,4 +115,15 @@ class QuizTest {
         assertNotEquals(0, SpotQuiz.quizViews(protocol).size)
         assertTrue(SpotQuiz.quizCases(protocol).size >= SpotQuiz.OPTIONS)
     }
+
+    @Test
+    fun spotQuizAvoidsConsecutiveRepeats() {
+        val r = Random(123)
+        var prevKey: String? = null
+        repeat(60) {
+            val q = SpotQuiz.question(protocol, SpotQuizMode.VIEWS, r, previousKey = prevKey)!!
+            assertNotEquals(prevKey, q.key)
+            prevKey = q.key
+        }
+    }
 }

@@ -25,6 +25,9 @@ import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Vaccines
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -102,7 +105,9 @@ fun GlobalSearchDialog(
     val labels = rememberCalculatorLabels()
     val index = remember(protocol, labels) { buildSearchIndex(protocol, labels) }
     var query by rememberSaveable { mutableStateOf("") }
-    val results = remember(index, query) { searchIndex(index, query) }
+    var selectedCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedCategory = selectedCategoryName?.let { runCatching { SearchCategory.valueOf(it) }.getOrNull() }
+    val results = remember(index, query, selectedCategory) { searchIndex(index, query, category = selectedCategory) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -125,6 +130,23 @@ fun GlobalSearchDialog(
             keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             modifier = Modifier.fillMaxWidth().focusRequester(focus)
         )
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            FilterChip(
+                selected = selectedCategory == null,
+                onClick = { selectedCategoryName = null },
+                label = { Text(stringResource(R.string.search_cat_all)) }
+            )
+            SearchCategory.entries.forEach { cat ->
+                FilterChip(
+                    selected = selectedCategory == cat,
+                    onClick = { selectedCategoryName = if (selectedCategory == cat) null else cat.name },
+                    label = { Text(stringResource(cat.labelRes)) }
+                )
+            }
+        }
         when {
             query.isBlank() -> Text(stringResource(R.string.search_intro), color = EchoMuted, style = MaterialTheme.typography.bodySmall)
             results.isEmpty() -> Text(stringResource(R.string.search_no_results), color = EchoMuted, style = MaterialTheme.typography.bodyMedium)

@@ -239,6 +239,7 @@
     <string name="search_cat_valve">Valve</string>
     <string name="search_cat_pathology">Pathology</string>
     <string name="search_cat_calculator">Calculator</string>
+    <string name="search_cat_all">All</string>
     <string name="ecg_scrub_hint">ECG: drag to scrub the loop frame by frame, tap to jump</string>
     <string name="calc_tab_lvef">LVEF (Simpson)</string>
     <string name="calc_tab_lvmass">LV mass / RWT</string>
@@ -329,6 +330,7 @@
     <string name="quiz_spot_correct">Correct!</string>
     <string name="quiz_spot_wrong">Not quite – the answer is: %1$s</string>
     <string name="quiz_spot_next">Next</string>
+    <string name="quiz_spot_reset">Reset score</string>
     <string name="pathology_compare">Compare with normal</string>
     <string name="pathology_compare_normal">Normal · %1$s</string>
     <string name="pathology_compare_case">Pathology</string>
