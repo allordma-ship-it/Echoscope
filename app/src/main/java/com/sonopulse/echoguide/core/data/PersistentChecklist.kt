@@ -1,11 +1,13 @@
 package com.sonopulse.echoguide.core.data
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,7 +17,11 @@ import kotlinx.coroutines.launch
  * Writes that must finish even when the screen that started them closes (a tick right before the
  * dialog is dismissed): DataStore edits are short and idempotent.
  */
-internal object PersistenceScope : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatchers.IO)
+internal object PersistenceScope : CoroutineScope by CoroutineScope(
+    SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, err ->
+        Log.w("PersistenceScope", "Checklist persistence write failed", err)
+    }
+)
 
 /**
  * A view's or a valve's checklist, persisted in DataStore: ticks survive tab switches, closing the

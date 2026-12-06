@@ -50,34 +50,41 @@ object MediaRegistry {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    @Volatile
-    private var entries: Map<String, MediaEntry> = emptyMap()
+    private class Snapshot(
+        val entries: Map<String, MediaEntry> = emptyMap(),
+        val replacements: Map<String, String> = emptyMap()
+    )
 
     @Volatile
-    private var replacements: Map<String, String> = emptyMap()
+    private var snapshot = Snapshot()
 
     fun parse(text: String): MediaRegistryFile = json.decodeFromString(MediaRegistryFile.serializer(), text)
 
     fun install(file: MediaRegistryFile) {
-        entries = file.assets.associateBy { it.path }
-        replacements = file.assets.mapNotNull { e -> e.replacement?.takeIf { it.isNotBlank() }?.let { e.path to it } }.toMap()
+        snapshot = Snapshot(
+            entries = file.assets.associateBy { it.path },
+            replacements = file.assets.mapNotNull { e -> e.replacement?.takeIf { it.isNotBlank() }?.let { e.path to it } }.toMap()
+        )
     }
 
     /** Reads the bundled registry once; a missing or unreadable registry leaves the identity mapping. */
     fun load(context: Context) {
-        if (entries.isNotEmpty()) return
-        runCatching {
-            context.applicationContext.assets.open(REGISTRY_ASSET).bufferedReader(Charsets.UTF_8).use { install(parse(it.readText())) }
-        }.onFailure { err -> Log.w("MediaRegistry", "Media registry not loaded, using original asset paths", err) }
+        if (snapshot.entries.isNotEmpty()) return
+        synchronized(this) {
+            if (snapshot.entries.isNotEmpty()) return
+            runCatching {
+                context.applicationContext.assets.open(REGISTRY_ASSET).bufferedReader(Charsets.UTF_8).use { install(parse(it.readText())) }
+            }.onFailure { err -> Log.w("MediaRegistry", "Media registry not loaded, using original asset paths", err) }
+        }
     }
 
     /** Asset path to load for [path] (relative to assets/): its registered replacement, else [path] itself. */
-    fun resolve(path: String): String = replacements[path] ?: path
+    fun resolve(path: String): String = snapshot.replacements[path] ?: path
 
     /** Coil / file URI of [path] after [resolve]. */
     fun assetUri(path: String): String = "file:///android_asset/${resolve(path)}"
 
-    fun entry(path: String): MediaEntry? = entries[path]
+    fun entry(path: String): MediaEntry? = snapshot.entries[path]
 }
 
 /**

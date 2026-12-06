@@ -66,6 +66,7 @@ import com.sonopulse.echoguide.core.ui.EchoPrimaryFill
 import com.sonopulse.echoguide.core.ui.EchoSky
 import com.sonopulse.echoguide.core.ui.EchoSurface
 import com.sonopulse.echoguide.core.ui.EchoText
+import com.sonopulse.echoguide.core.ui.openSafeHttpsUrl
 
 /** Pathology groups in display order. */
 private val GROUPS = listOf(
@@ -149,7 +150,7 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
         }
         if (item != null) {
             if (comparing && player != null) {
-                CompareWithNormal(player, normalView!!, item, language)
+                CompareWithNormal(player, normalView, item, language)
             } else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 val aspect = item.aspect.coerceIn(0.6f, 2.2f)
                 val maxMediaWidth = minOf(520f, androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.52f * aspect).coerceAtLeast(220f).dp
@@ -200,7 +201,7 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
                 color = EchoSky.copy(alpha = 0.8f),
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
-                modifier = Modifier.clickable { runCatching { uri.openUri(item.source) } }
+                modifier = Modifier.clickable { uri.openSafeHttpsUrl(item.source) }
             )
         }
         Text(case.findings.get(language), color = EchoText, style = MaterialTheme.typography.bodyMedium)
@@ -209,7 +210,7 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .border(1.dp, EchoCritical.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                    .clickable { runCatching { uri.openUri(url) } }
+                    .clickable { uri.openSafeHttpsUrl(url) }
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Text("▶ ", color = EchoCritical, fontSize = 12.sp)

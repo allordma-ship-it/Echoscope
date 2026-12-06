@@ -488,10 +488,10 @@ internal fun VideoOverlay(
                 overlays = overlays,
                 scores = quizScores,
                 onCheck = {
-                    quizScores = quizIndices.associateWith { i ->
-                        val reference = overlays[i].video!!
-                        MeasurementQuiz.score(reference, practice[practiceKey(practicePrefix, i)] ?: reference, loop.videoAspect)
-                    }
+                    quizScores = quizIndices.mapNotNull { i ->
+                        val reference = overlays[i].video ?: return@mapNotNull null
+                        i to MeasurementQuiz.score(reference, practice[practiceKey(practicePrefix, i)] ?: reference, loop.videoAspect)
+                    }.toMap()
                 },
                 onRetry = startQuiz,
                 onExit = endQuiz
@@ -539,7 +539,7 @@ internal fun VideoOverlay(
 private fun ColorToggleChip(colorLoop: ColorLoop?, onCycle: () -> Unit) {
     val active = colorLoop != null
     Text(
-        text = if (active) "${stringResource(R.string.color_toggle)} ${colorLoop!!.valve}" else stringResource(R.string.color_toggle),
+        text = if (colorLoop != null) "${stringResource(R.string.color_toggle)} ${colorLoop.valve}" else stringResource(R.string.color_toggle),
         color = if (active) EchoOnAccent else EchoText,
         fontSize = 9.sp,
         fontWeight = FontWeight.Bold,
