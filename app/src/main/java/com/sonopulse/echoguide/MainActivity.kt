@@ -67,6 +67,8 @@ import com.sonopulse.echoguide.core.data.EchoView
 import com.sonopulse.echoguide.core.data.ProtocolState
 import com.sonopulse.echoguide.core.data.ThemeMode
 import com.sonopulse.echoguide.core.media.LocalPlaybackSuspended
+import com.sonopulse.echoguide.core.data.LocalSettingsRepository
+import com.sonopulse.echoguide.core.data.SettingsRepository
 import com.sonopulse.echoguide.core.media.MediaRegistry
 import com.sonopulse.echoguide.core.media.rememberEchoImageLoader
 import com.sonopulse.echoguide.core.ui.AtlasCard
@@ -159,11 +161,16 @@ fun EchoScopeApp(settingsViewModel: SettingsViewModel = viewModel()) {
         ThemeMode.DARK -> true
     }
     SystemBarAppearance(dark)
+    val settingsRepo = remember(appContext) { SettingsRepository(appContext) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     EchoScopeTheme(colors = if (dark) DarkEchoColors else LightEchoColors, language = language) {
         LocalizedRoot(language) {
             val caliper = CaliperSetting(ui.settings.caliperOverlay) { settingsViewModel.setCaliperOverlay(!ui.settings.caliperOverlay) }
-            CompositionLocalProvider(LocalOpenSettings provides { settingsOpen = true }, LocalCaliperSetting provides caliper) {
+            CompositionLocalProvider(
+                LocalOpenSettings provides { settingsOpen = true },
+                LocalCaliperSetting provides caliper,
+                LocalSettingsRepository provides settingsRepo
+            ) {
                 // The clinical screens stay composed underneath, so closing settings returns to the same place.
                 Box(Modifier.fillMaxSize()) {
                     CompositionLocalProvider(LocalPlaybackSuspended provides settingsOpen) {
@@ -242,12 +249,12 @@ fun rememberProtocolState(): ProtocolState {
 /**
  * Bottom navigation: Schnitte (window & view selection), Anleitung (guided cockpit) and Z-Score.
  * Opening a view from Schnitte shows a dedicated full-screen cockpit; its back arrow and the
- * system back gesture return to the selection screen.
+ * system back gesture pop the view back stack step by step before returning to the selection screen.
  */
 @Composable
 private fun EchoScopeScaffold(language: AppLanguage) {
     var destination by rememberSaveable { mutableStateOf(EchoDestination.PROTOCOL) }
-    var openViewId by rememberSaveable { mutableStateOf<String?>(null) }
+    var viewStack by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     // Schnitte selection lives here, above the detail screen, so Back returns to the same window,
     // scroll position and highlighted view instead of the defaults.
     var selectedWindowId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -264,7 +271,12 @@ private fun EchoScopeScaffold(language: AppLanguage) {
     var spotQuizOpen by rememberSaveable { mutableStateOf(false) }
     val openView: (String) -> Unit = { id ->
         lastViewId = id
-        openViewId = id
+        if (viewStack.lastOrNull() != id) viewStack = viewStack + id
+        requestedStep = null
+        requestedReference = false
+    }
+    val popView: () -> Unit = {
+        viewStack = viewStack.dropLast(1)
         requestedStep = null
         requestedReference = false
     }
@@ -282,9 +294,9 @@ private fun EchoScopeScaffold(language: AppLanguage) {
                 openView(target.viewId)
                 requestedReference = true
             }
-            is SearchTarget.Valve -> { openViewId = null; valveId = target.valveId; destination = EchoDestination.VALVES }
+            is SearchTarget.Valve -> { viewStack = emptyList(); valveId = target.valveId; destination = EchoDestination.VALVES }
             is SearchTarget.Calculator -> {
-                openViewId = null
+                viewStack = emptyList()
                 calculatorName = target.calculator.name
                 calculatorRequest++
                 destination = EchoDestination.ZSCORE
@@ -292,22 +304,23 @@ private fun EchoScopeScaffold(language: AppLanguage) {
             is SearchTarget.Pathology -> pathologyCaseId = target.caseId
         }
     }
+    val protocolReady = rememberProtocolState() as? ProtocolState.Ready
     // Search and the pathology overlay are drawn above the screens, whose loops pause meanwhile.
     val overlays: @Composable () -> Unit = {
         if (searchOpen) {
-            (rememberProtocolState() as? ProtocolState.Ready)?.let { ready ->
+            protocolReady?.let { ready ->
                 GlobalSearchDialog(ready.protocol, language, onDismiss = { searchOpen = false }, onOpen = openSearchTarget)
             }
         }
         if (spotQuizOpen) {
-            (rememberProtocolState() as? ProtocolState.Ready)?.let { ready ->
+            protocolReady?.let { ready ->
                 FullScreenDialog(onDismiss = { spotQuizOpen = false }) {
                     SpotQuizScreen(ready.protocol, language, Modifier.weight(1f))
                 }
             }
         }
         pathologyCaseId?.let { caseId ->
-            (rememberProtocolState() as? ProtocolState.Ready)?.let { ready ->
+            protocolReady?.let { ready ->
                 val case = ready.protocol.pathology.firstOrNull { it.id == caseId }
                 if (case != null) {
                     // The selected case first, followed by the others of its group.
@@ -321,15 +334,15 @@ private fun EchoScopeScaffold(language: AppLanguage) {
     }
     val covered = LocalPlaybackSuspended.current || searchOpen || pathologyCaseId != null || spotQuizOpen
 
-    val detailId = openViewId
-    // A view opened from Schnitte or from the valve assessment; Back returns to that tab.
+    val detailId = viewStack.lastOrNull()
+    // A view opened from Schnitte or from the valve assessment; Back pops the view stack step by step.
     if (detailId != null && destination != EchoDestination.GUIDED) {
-        BackHandler { openViewId = null }
+        BackHandler { popView() }
         CompositionLocalProvider(LocalPlaybackSuspended provides covered) {
             ViewDetailScreen(
                 viewId = detailId,
                 language = language,
-                onBack = { openViewId = null },
+                onBack = popView,
                 onSelectView = { openView(it.id) },
                 initialStep = requestedStep,
                 openReference = requestedReference,
