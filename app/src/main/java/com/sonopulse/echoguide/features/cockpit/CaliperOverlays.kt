@@ -284,13 +284,13 @@ internal fun CaliperCanvas(
     /** Structure labels of a vector schema: caliper labels are placed so they never cover them. */
     avoid: List<SchemaLabel> = emptyList()
 ) {
-    val drawable = overlays.filter { isNormalizedBox(coords(it)) }
+    val drawable = overlays.mapNotNull { o -> coords(o)?.takeIf(::isNormalizedBox)?.let { o to it } }
     if (drawable.isEmpty()) return
     val textMeasurer = rememberTextMeasurer()
     Canvas(modifier = modifier) {
         val rect = fitRect(size, aspect)
         val blocked = avoid.map { schemaLabelRect(it, rect, zoom) }.toMutableList()
-        drawable.forEach { drawCaliperOverlay(it, coords(it)!!, rect, textMeasurer, zoom, blocked) }
+        drawable.forEach { (overlay, box) -> drawCaliperOverlay(overlay, box, rect, textMeasurer, zoom, blocked) }
     }
 }
 
@@ -345,9 +345,9 @@ internal fun CaliperPracticeLayer(
                 var bestDistance = grabRadius
                 overlays.forEachIndexed { i, o ->
                     val c = current(i)
-                    if (o.type == CaliperOverlay.LINE && isNormalizedBox(c)) {
+                    if (o.type == CaliperOverlay.LINE && c != null && isNormalizedBox(c)) {
                         for (end in 0..1) {
-                            val p = Offset(rect.left + c!![2 * end] * rect.width, rect.top + c[2 * end + 1] * rect.height)
+                            val p = Offset(rect.left + c[2 * end] * rect.width, rect.top + c[2 * end + 1] * rect.height)
                             val d = (p - down.position).getDistance()
                             if (d < bestDistance) {
                                 bestDistance = d
@@ -389,7 +389,7 @@ internal fun CaliperPracticeLayer(
         overlays.forEachIndexed { i, o ->
             val reference = o.video
             val moved = practice[practiceKey(keyPrefix, i)]
-            if (showReference && moved != null && isNormalizedBox(reference)) drawReferenceGhost(reference!!, rect)
+            if (showReference && moved != null && reference != null && isNormalizedBox(reference)) drawReferenceGhost(reference, rect)
             val c = current(i) ?: return@forEachIndexed
             drawCaliperOverlay(o, c, rect, textMeasurer)
             if (o.type == CaliperOverlay.LINE && isNormalizedBox(c)) {

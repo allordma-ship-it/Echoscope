@@ -6,6 +6,8 @@ import androidx.compose.runtime.Immutable
 import com.sonopulse.echoguide.core.media.MediaRegistry
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -427,20 +429,25 @@ object EchoRepository {
     @Volatile
     private var cache: EchoProtocol? = null
 
+    private val loadMutex = Mutex()
+
     /** Parses the protocol database (cached after the first successful load). */
     suspend fun load(context: Context): ProtocolState = withContext(Dispatchers.IO) {
         cache?.let { return@withContext ProtocolState.Ready(it) }
-        try {
-            val text = context.applicationContext.assets.open(PROTOCOL_ASSET)
-                .bufferedReader(Charsets.UTF_8)
-                .use { it.readText() }
-            val protocol = json.decodeFromString(EchoProtocol.serializer(), text)
-            // Media licence registry: maps asset paths to registered replacements (identity by default).
-            MediaRegistry.load(context)
-            cache = protocol
-            ProtocolState.Ready(protocol)
-        } catch (e: Exception) {
-            ProtocolState.Error(e.message ?: e.javaClass.simpleName)
+        loadMutex.withLock {
+            cache?.let { return@withLock ProtocolState.Ready(it) }
+            try {
+                val text = context.applicationContext.assets.open(PROTOCOL_ASSET)
+                    .bufferedReader(Charsets.UTF_8)
+                    .use { it.readText() }
+                val protocol = json.decodeFromString(EchoProtocol.serializer(), text)
+                // Media licence registry: maps asset paths to registered replacements (identity by default).
+                MediaRegistry.load(context)
+                cache = protocol
+                ProtocolState.Ready(protocol)
+            } catch (e: Exception) {
+                ProtocolState.Error(e.message ?: e.javaClass.simpleName)
+            }
         }
     }
 

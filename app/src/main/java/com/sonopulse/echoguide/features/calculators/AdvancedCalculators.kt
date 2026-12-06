@@ -375,7 +375,8 @@ internal fun PisaCalculator(language: AppLanguage, initialValve: RegurgitantValv
             val res = AdvancedEchoCalc.pisa(r, va, v, vti.inRange(5.0..400.0), valve)
             Row2(stringResource(R.string.calc_pisa_flow), "${res.flowRateMlS.f(0)} ml/s")
             res.regurgitantVolumeMl?.let { rv ->
-                Row2(stringResource(R.string.calc_rvol), "${rv.f(0)} ml · ${severityLabel(res.volumeSeverity!!)}")
+                val volText = res.volumeSeverity?.let { " · ${severityLabel(it)}" }.orEmpty()
+                Row2(stringResource(R.string.calc_rvol), "${rv.f(0)} ml$volText")
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             BigResult("EROA", "${res.eroaCm2.f(2)} cm²", res.eroaSeverity, severityLabel(res.eroaSeverity), language)

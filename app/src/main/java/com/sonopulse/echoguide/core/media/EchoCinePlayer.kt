@@ -247,8 +247,9 @@ class LoopState internal constructor(private val player: ExoPlayer) {
         val duration = player.duration.takeIf { it > 0 } ?: 0L
         when (request.phase) {
             StepPhase.ED, StepPhase.ES -> {
-                val first = beatsFor(request.timing, if (duration > 0) duration else request.timing.beatMs).first()
-                freezeAt(request.phase, if (request.phase == StepPhase.ED) first.startMs else first.esMs)
+                val first = beatsFor(request.timing, if (duration > 0) duration else request.timing.beatMs).firstOrNull()
+                val targetMs = if (first == null) 0L else if (request.phase == StepPhase.ED) first.startMs else first.esMs
+                freezeAt(request.phase, targetMs)
             }
             StepPhase.EXP -> freezeAt(request.phase, request.freezeAtMs ?: 0L)
             else -> {

@@ -87,6 +87,7 @@ import com.sonopulse.echoguide.core.ui.EchoSurfaceHigh
 import com.sonopulse.echoguide.core.ui.EchoText
 import com.sonopulse.echoguide.core.ui.ExampleDialog
 import com.sonopulse.echoguide.core.ui.FullScreenDialog
+import com.sonopulse.echoguide.core.ui.openSafeHttpsUrl
 import com.sonopulse.echoguide.features.calculators.CalculatorBody
 import com.sonopulse.echoguide.features.calculators.EchoCalculator
 import com.sonopulse.echoguide.features.cockpit.CaliperCanvas
@@ -569,7 +570,7 @@ internal fun CaseLibrarySection(library: CaseLibrary, language: AppLanguage) {
                 g.cases.forEach { c ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                            .clickable { runCatching { uri.openUri(c.url) } }
+                            .clickable { uri.openSafeHttpsUrl(c.url) }
                             .padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
