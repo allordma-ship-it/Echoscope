@@ -59,11 +59,9 @@ jobs:
             app/build/cockpit-screens/
           retention-days: 14
 
-      - name: Upload APKs
+      - name: Upload installable APK
         uses: actions/upload-artifact@v7
         with:
-          name: echoscope-apks
-          path: |
-            app/build/outputs/apk/release/app-release-unsigned.apk
-            app/build/outputs/apk/debug/app-debug.apk
+          name: echoscope-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
