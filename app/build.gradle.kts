@@ -28,12 +28,24 @@ android {
             keyAlias = "echoscope-test"
             keyPassword = "android"
         }
+        // Optional Play Store / release signing via CI or local environment variables.
+        // When unset, release builds remain unsigned (for local/CI R8 verification).
+        val releaseKeystore = System.getenv("ECHO_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }?.let { file(it) }
+        if (releaseKeystore != null && releaseKeystore.isFile) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("ECHO_KEYSTORE_PASSWORD").orEmpty()
+                keyAlias = System.getenv("ECHO_KEY_ALIAS").orEmpty()
+                keyPassword = System.getenv("ECHO_KEY_PASSWORD").orEmpty()
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
