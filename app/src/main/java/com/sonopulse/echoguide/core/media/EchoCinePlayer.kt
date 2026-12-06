@@ -117,16 +117,30 @@ fun rememberEchoPlayer(suspended: Boolean = false): ExoPlayer {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     // Paused while a screen covers the loop (Settings via [LocalPlaybackSuspended], or a full-screen
-    // dialog opened over it via [suspended]), resumed afterwards if it was playing.
+    // dialog opened over it via [suspended]). Calling stop() releases the hardware H.264 decoder on
+    // low-RAM devices while keeping the media item and position; prepare() restores it on resume.
     val paused = suspended || LocalPlaybackSuspended.current
     val resumeAfterSuspend = remember { booleanArrayOf(false) }
+    val stoppedBySuspend = remember { booleanArrayOf(false) }
     LaunchedEffect(player, paused) {
         if (paused) {
             resumeAfterSuspend[0] = player.playWhenReady
             player.pause()
-        } else if (resumeAfterSuspend[0]) {
-            resumeAfterSuspend[0] = false
-            player.play()
+            if (player.playbackState != Player.STATE_IDLE) {
+                stoppedBySuspend[0] = true
+                player.stop()
+            }
+        } else {
+            if (stoppedBySuspend[0]) {
+                stoppedBySuspend[0] = false
+                if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) {
+                    player.prepare()
+                }
+            }
+            if (resumeAfterSuspend[0]) {
+                resumeAfterSuspend[0] = false
+                player.play()
+            }
         }
     }
     return player

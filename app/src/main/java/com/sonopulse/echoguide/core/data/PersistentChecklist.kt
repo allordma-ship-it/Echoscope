@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -54,10 +55,13 @@ object ChecklistKeys {
     fun valve(valveId: String) = "valve:$valveId#"
 }
 
+/** Shared [SettingsRepository] provided at the app root to avoid per-screen instantiation. */
+val LocalSettingsRepository = staticCompositionLocalOf<SettingsRepository?> { null }
+
 @Composable
 fun rememberChecklist(prefix: String): ChecklistState {
     val context = LocalContext.current
-    val repository = remember(context) { SettingsRepository(context) }
+    val repository = LocalSettingsRepository.current ?: remember(context) { SettingsRepository(context) }
     val stored by repository.checklist.collectAsStateWithLifecycle(initialValue = emptySet())
     return remember(prefix, stored, repository) { ChecklistState(prefix, stored, repository) }
 }
