@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.sonopulse.echoguide"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.sonopulse.echoguide"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 3
         versionName = "2.0.1"
         vectorDrawables { useSupportLibrary = true }

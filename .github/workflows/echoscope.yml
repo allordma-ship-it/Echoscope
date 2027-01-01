@@ -38,6 +38,10 @@ jobs:
       - name: Release build (R8, unsigned)
         run: ./gradlew --no-daemon assembleRelease
 
+      # Google Play requires 16 KB page support for 64-bit native libraries (here only from AndroidX).
+      - name: Native library alignment (16 KB pages)
+        run: python3 scripts/check_16kb_pages.py app/build/outputs/apk/release/app-release-unsigned.apk
+
       # Installable test build (signed with the debug key) – the unsigned release APK cannot be installed.
       - name: Debug build (installable)
         run: ./gradlew --no-daemon assembleDebug
