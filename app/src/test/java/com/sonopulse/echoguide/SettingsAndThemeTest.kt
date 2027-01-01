@@ -96,7 +96,7 @@ class SettingsAndThemeTest {
         compose.onNodeWithText("Hell").assertIsDisplayed()
         compose.onNodeWithText("Über EchoScope & Bildnachweise").assertIsDisplayed()
         compose.onNodeWithText("Offline-Datenbank aktiv", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("12\u2069 Leitlinien", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("13\u2069 Leitlinien", substring = true).assertIsDisplayed()
         compose.onNodeWithText("EchoScope ist ausschließlich", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Systeminformationen anzeigen").assertDoesNotExist()
         // a card opens on tap
