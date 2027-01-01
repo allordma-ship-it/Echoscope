@@ -443,6 +443,7 @@ private val GUIDELINE_REFERENCES = listOf(
     "Baumgartner H et al. Echocardiographic Assessment of Valve Stenosis: EAE/ASE Recommendations for Clinical Practice. J Am Soc Echocardiogr 2009;22:1-23.",
     "Zoghbi WA et al. Recommendations for Noninvasive Evaluation of Native Valvular Regurgitation. J Am Soc Echocardiogr 2017;30:303-371.",
     "Lancellotti P et al. Recommendations for the echocardiographic assessment of native valvular regurgitation: an executive summary from the EACVI. Eur Heart J Cardiovasc Imaging 2013;14:611-644.",
+    "Otto CM et al. 2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease. Circulation 2021;143:e72-e227.",
     "Vahanian A et al. 2021 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J 2022;43:561-632.",
     "Humbert M et al. 2022 ESC/ERS Guidelines for the diagnosis and treatment of pulmonary hypertension. Eur Heart J 2022;43:3618-3731."
 )

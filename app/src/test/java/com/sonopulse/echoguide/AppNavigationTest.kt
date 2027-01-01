@@ -154,7 +154,7 @@ class AppNavigationTest {
         dialogScreenshot("search_de_diastol")
         compose.onNodeWithText("Diastologie").performClick()
         compose.mainClock.advanceTimeBy(800)
-        compose.onNodeWithText("Diastolische Funktion (ASE/EACVI 2016)").assertExists()
+        compose.onNodeWithText("Diastolische Funktion (ASE 2025)").assertExists()
     }
 
     @Test

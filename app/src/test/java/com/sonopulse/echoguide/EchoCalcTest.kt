@@ -2,6 +2,7 @@ package com.sonopulse.echoguide
 
 import com.sonopulse.echoguide.core.ui.acceptNumberInput
 import com.sonopulse.echoguide.core.ui.rangeLabel
+import com.sonopulse.echoguide.features.calculators.DiastolicOutcome
 import com.sonopulse.echoguide.features.calculators.EchoCalc
 import com.sonopulse.echoguide.features.calculators.EchoInputRange
 import com.sonopulse.echoguide.features.calculators.Severity
@@ -54,29 +55,69 @@ class EchoCalcTest {
         assertEquals(Severity.SEVERE, EchoCalc.rvsp(3.8, 1.5, 70.0).phProbability)
     }
 
+    private fun outcome(
+        e: Double, a: Double, sept: Double, lat: Double, tr: Double? = null,
+        lavi: Double? = null, lars: Double? = null, pv: Double? = null, ivrt: Double? = null
+    ) = EchoCalc.diastolic(e, a, sept, lat, tr, lavi, lars, pv, ivrt).outcome
+
     @Test
-    fun diastolicGrades() {
-        // Impaired relaxation: E/A 0.6, E 45
-        assertEquals(1, EchoCalc.diastolic(45.0, 75.0, 6.0, 8.0).grade)
-        // Restrictive: E/A ≥ 2
-        assertEquals(3, EchoCalc.diastolic(110.0, 45.0, 5.0, 7.0).grade)
-        // Pseudonormal: E/A 1.3, E/e' avg 100/6 = 16.7 > 14, TR 3.0 > 2.8 → 2 of 2 positive
-        val pseudo = EchoCalc.diastolic(100.0, 77.0, 5.0, 7.0, trVmax = 3.0)
-        assertEquals(16.67, pseudo.eOverEPrimeAverage, 0.01)
-        assertEquals(2, pseudo.grade)
-        // Normal-range E/A with only E/e' known → indeterminate
-        assertNull(EchoCalc.diastolic(80.0, 70.0, 10.0, 14.0).grade)
-        // 3 criteria, only 1 positive → grade I
-        assertEquals(1, EchoCalc.diastolic(80.0, 70.0, 5.0, 5.0, trVmax = 2.5, lavi = 30.0).grade)
+    fun diastologyPrimaryStep() {
+        // All three normal: also the athlete with E/A > 2
+        assertEquals(DiastolicOutcome.NORMAL, outcome(80.0, 60.0, 10.0, 14.0, tr = 2.3))
+        assertEquals(DiastolicOutcome.NORMAL, outcome(95.0, 40.0, 13.0, 18.0, tr = 2.3))
+        // Only e' reduced: grade 1 with E/A ≤ 0.8, otherwise more variables are needed
+        assertEquals(DiastolicOutcome.GRADE_1, outcome(48.0, 60.0, 6.0, 8.0, tr = 2.3))
+        assertEquals(DiastolicOutcome.NEEDS_MORE_DATA, outcome(60.0, 60.0, 6.0, 8.0, tr = 2.3))
+        // All three abnormal: E/A separates grade 2 and 3
+        assertEquals(DiastolicOutcome.GRADE_2, outcome(100.0, 77.0, 5.0, 7.0, tr = 3.0))
+        assertEquals(DiastolicOutcome.GRADE_3, outcome(110.0, 55.0, 5.0, 7.0, tr = 3.0))
+        // A normal second-step value does not overrule three abnormal primary variables
+        assertEquals(DiastolicOutcome.GRADE_2, outcome(100.0, 77.0, 5.0, 7.0, tr = 3.0, lavi = 25.0))
+    }
+
+    @Test
+    fun diastologyCutOffs() {
+        fun r(e: Double, sept: Double, lat: Double) = EchoCalc.diastolic(e, 70.0, sept, lat)
+        assertTrue(r(50.0, 6.0, 12.0).ePrimeReduced)
+        assertTrue(r(50.0, 9.0, 7.0).ePrimeReduced)
+        assertFalse(r(50.0, 6.1, 7.1).ePrimeReduced)
+        assertTrue("septal 15", r(105.0, 7.0, 12.0).eOverEPrimeIncreased)
+        assertTrue("lateral 13", r(104.0, 12.0, 8.0).eOverEPrimeIncreased)
+        assertFalse(r(90.0, 7.0, 9.0).eOverEPrimeIncreased)
+        // TR 2.8 m/s counts as increased
+        assertEquals(1, EchoCalc.diastolic(80.0, 60.0, 10.0, 14.0, trVmax = 2.8).primaryPositive)
+        assertEquals(0, EchoCalc.diastolic(80.0, 60.0, 10.0, 14.0, trVmax = 2.79).primaryPositive)
+    }
+
+    @Test
+    fun diastologySecondStep() {
+        // Discordant (e' and E/e' abnormal, TR normal): each second-step variable alone can decide
+        fun second(lavi: Double? = null, lars: Double? = null, pv: Double? = null, ivrt: Double? = null, a: Double = 77.0) =
+            outcome(100.0, a, 5.0, 7.0, 2.4, lavi, lars, pv, ivrt)
+        assertEquals(DiastolicOutcome.NEEDS_MORE_DATA, second())
+        assertEquals(DiastolicOutcome.GRADE_2, second(lavi = 35.0))
+        assertEquals(DiastolicOutcome.GRADE_2, second(lars = 18.0))
+        assertEquals(DiastolicOutcome.GRADE_2, second(pv = 0.67))
+        assertEquals(DiastolicOutcome.GRADE_2, second(ivrt = 70.0))
+        assertEquals(DiastolicOutcome.GRADE_3, second(lavi = 35.0, a = 50.0))
+        assertEquals(DiastolicOutcome.NORMAL_LAP, second(lavi = 34.0, lars = 25.0, pv = 1.1, ivrt = 90.0))
+        // One positive among several is enough (LARS 25 % normal, LAVI 40 increased)
+        assertEquals(DiastolicOutcome.GRADE_2, second(lavi = 40.0, lars = 25.0))
+        // Without TR the first step is incomplete, even when e' and E/e' are normal
+        assertEquals(DiastolicOutcome.NEEDS_MORE_DATA, outcome(80.0, 60.0, 10.0, 14.0))
+        assertEquals(DiastolicOutcome.NORMAL_LAP, outcome(80.0, 60.0, 10.0, 14.0, lavi = 25.0))
     }
 
     @Test
     fun mitralValveAreaFromPht() {
         val r = EchoCalc.mvaPht(220.0)
         assertEquals(1.0, r.mvaCm2, 1e-9)
-        assertEquals(Severity.MODERATE, r.severity)
-        assertEquals(Severity.SEVERE, EchoCalc.mvaPht(300.0).severity)
-        assertEquals(Severity.MILD, EchoCalc.mvaPht(100.0).severity)
+        assertEquals(Severity.SEVERE, r.severity)
+        assertTrue("PHT 220 ms: very severe", r.verySevere)
+        // ACC/AHA 2020: 150 ms = 1.47 cm² is severe, 140 ms = 1.57 cm² is not
+        assertEquals(Severity.SEVERE, EchoCalc.mvaPht(150.0).severity)
+        assertFalse(EchoCalc.mvaPht(150.0).verySevere)
+        assertEquals(Severity.MILD, EchoCalc.mvaPht(140.0).severity)
     }
 
     @Test
@@ -86,26 +127,6 @@ class EchoCalcTest {
         assertEquals("2.5", normalizeNumberInput("\u0662\u066B\u0665"))
         assertEquals("2.5", normalizeNumberInput("\u06F2\u066B\u06F5"))
         assertEquals(true, "\u06F2\u06F5".all { it.isDigit() })
-    }
-
-    @Test
-    fun normalLvefAlgorithmA() {
-        // Normal adult: E/A 1.3, e' 10 / 14, E/e' 6.7, TR 2.3, LAVI 25 → 0 of 4 → normal (grade 0)
-        val normal = EchoCalc.diastolic(80.0, 60.0, 10.0, 14.0, trVmax = 2.3, lavi = 25.0, normalLvef = true)
-        assertEquals(0, normal.grade)
-        assertEquals(0, normal.normalEfCriteriaPositive)
-        assertEquals(4, normal.normalEfCriteriaAvailable)
-        // Athlete: E/A > 2 with normal e' → normal, not "restrictive grade III"
-        val athlete = EchoCalc.diastolic(95.0, 40.0, 13.0, 18.0, normalLvef = true)
-        assertEquals(0, athlete.grade)
-        assertEquals(3, EchoCalc.diastolic(95.0, 40.0, 13.0, 18.0).grade)   // reduced EF path unchanged
-        // 2 of 4 (e' septal 6, LAVI 38) → indeterminate
-        assertNull(EchoCalc.diastolic(80.0, 60.0, 6.0, 12.0, trVmax = 2.4, lavi = 38.0, normalLvef = true).grade)
-        // 3 of 4 (E/e' 16.7, e' ↓, TR 3.0, LAVI 30) → dysfunction → algorithm B: E/e' and TR positive → grade II
-        val dysfunction = EchoCalc.diastolic(100.0, 77.0, 5.0, 7.0, trVmax = 3.0, lavi = 30.0, normalLvef = true)
-        assertEquals(3, dysfunction.normalEfCriteriaPositive)
-        assertEquals(2, dysfunction.grade)
-        assertEquals(true, dysfunction.gradedByAlgorithmB)
     }
 
     @Test

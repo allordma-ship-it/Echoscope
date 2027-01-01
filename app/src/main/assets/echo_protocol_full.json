@@ -8,7 +8,7 @@
   "references": [
     "Lang RM et al. Recommendations for Cardiac Chamber Quantification by Echocardiography in Adults. ASE/EACVI, J Am Soc Echocardiogr 2015;28:1-39",
     "Mitchell C et al. Guidelines for Performing a Comprehensive Transthoracic Echocardiographic Examination in Adults. ASE, J Am Soc Echocardiogr 2019;32:1-64",
-    "Nagueh SF et al. Recommendations for the Evaluation of Left Ventricular Diastolic Function. ASE/EACVI, J Am Soc Echocardiogr 2016;29:277-314",
+    "Nagueh SF et al. Recommendations for the Evaluation of Left Ventricular Diastolic Function by Echocardiography and for Heart Failure With Preserved Ejection Fraction Diagnosis: An Update From the American Society of Echocardiography. J Am Soc Echocardiogr 2025;38:537-569",
     "Rudski LG et al. Guidelines for the Echocardiographic Assessment of the Right Heart in Adults. ASE, J Am Soc Echocardiogr 2010;23:685-713",
     "Lopez L et al. Recommendations for Quantification Methods During the Performance of a Pediatric Echocardiogram. ASE, J Am Soc Echocardiogr 2010;23:465-495",
     "Haycock GB et al. Geometric method for measuring body surface area. J Pediatr 1978;93:62-66"
@@ -3373,9 +3373,9 @@
                   "ar": "< 14"
                 },
                 "note": {
-                  "en": "Septal e' ≥ 7 cm/s, lateral e' ≥ 10 cm/s",
-                  "de": "Septales e' ≥ 7 cm/s, laterales e' ≥ 10 cm/s",
-                  "ar": "e' الحاجزي ≥ 7 سم/ث، e' الجانبي ≥ 10 سم/ث"
+                  "en": "Reduced e' (ASE 2025): septal ≤ 6, lateral ≤ 7 cm/s; age-dependent",
+                  "de": "Vermindertes e' (ASE 2025): septal ≤ 6, lateral ≤ 7 cm/s; altersabhängig",
+                  "ar": "انخفاض e' ‏(ASE 2025): الحاجزي ≤ 6، الجانبي ≤ 7 سم/ث؛ يعتمد على العمر"
                 }
               },
               {
@@ -7234,18 +7234,18 @@
             "ar": "e' الحاجزي / الوحشي"
           },
           "value": {
-            "en": "≥ 7 / ≥ 10 cm/s",
-            "de": "≥ 7 / ≥ 10 cm/s",
-            "ar": "≥ 7 / ≥ 10 cm/s"
+            "en": "> 6 / > 7 cm/s",
+            "de": "> 6 / > 7 cm/s",
+            "ar": "> 6 / > 7 cm/s"
           }
         }
       ],
       "grading": [
         {
           "title": {
-            "en": "Mitral stenosis (EAE/ASE 2009)",
-            "de": "Mitralstenose (EAE/ASE 2009)",
-            "ar": "تضيّق الصمام التاجي (EAE/ASE 2009)"
+            "en": "Mitral stenosis (ACC/AHA 2020)",
+            "de": "Mitralstenose (ACC/AHA 2020)",
+            "ar": "تضيّق الصمام التاجي (ACC/AHA 2020)"
           },
           "rows": [
             {
@@ -7260,14 +7260,14 @@
                 "ar": "> 1.5 cm²"
               },
               "moderate": {
-                "en": "1.0–1.5 cm²",
-                "de": "1,0–1,5 cm²",
-                "ar": "1.0–1.5 cm²"
+                "en": "–",
+                "de": "–",
+                "ar": "–"
               },
               "severe": {
-                "en": "< 1.0 cm²",
-                "de": "< 1,0 cm²",
-                "ar": "< 1.0 cm²"
+                "en": "≤ 1.5 cm²",
+                "de": "≤ 1,5 cm²",
+                "ar": "≤ 1.5 cm²"
               }
             },
             {
@@ -7316,9 +7316,9 @@
             }
           ],
           "note": {
-            "en": "MVA by PHT = 220 / PHT (ms); PHT ≥ 220 ms ≈ MVA ≤ 1.0 cm². AHA/ACC 2020 call MVA ≤ 1.5 cm² severe.",
-            "de": "MÖF nach PHT = 220 / PHT (ms); PHT ≥ 220 ms ≈ MÖF ≤ 1,0 cm². AHA/ACC 2020 werten MÖF ≤ 1,5 cm² als schwer.",
-            "ar": "المساحة بزمن نصف الضغط = 220 / PHT (مللي ثانية)؛ PHT ≥ 220 ≈ مساحة ≤ 1.0 سم². توصيات AHA/ACC 2020 تعدّ ≤ 1.5 سم² شديداً."
+            "en": "ACC/AHA 2020: severe ≤ 1.5 cm² (PHT ≥ 150 ms), very severe ≤ 1.0 cm² (PHT ≥ 220 ms); there is no moderate grade. MVA = 220 / PHT (ms). Gradient and PA pressure (EAE/ASE 2009) are supportive only; they depend on heart rate and flow.",
+            "de": "ACC/AHA 2020: schwer ≤ 1,5 cm² (PHT ≥ 150 ms), sehr schwer ≤ 1,0 cm² (PHT ≥ 220 ms); eine mittelgradige Stufe gibt es nicht. MÖF = 220 / PHT (ms). Gradient und PA-Druck (EAE/ASE 2009) sind nur unterstützend; sie hängen von Herzfrequenz und Fluss ab.",
+            "ar": "ACC/AHA 2020: شديد ≤ 1.5 سم² (PHT ≥ 150 مللي ثانية)، شديد جداً ≤ 1.0 سم² (PHT ≥ 220)؛ لا توجد درجة متوسطة. المساحة = 220 / PHT. الممال والضغط الرئوي (EAE/ASE 2009) داعمان فقط ويتأثران بالنبض والجريان."
           }
         },
         {
@@ -7634,9 +7634,9 @@
             "ar": "مساحة التاجي = 220 / PHT"
           },
           "normal": {
-            "en": "mean PG < 5 mmHg · MS severe: MVA < 1.0 cm², mean PG > 10 mmHg",
-            "de": "mittl. Gradient < 5 mmHg · schwere MS: MÖF < 1,0 cm², mittl. Gradient > 10 mmHg",
-            "ar": "الممال المتوسط < 5 · تضيّق شديد: المساحة < 1.0 سم²، الممال > 10"
+            "en": "mean PG < 5 mmHg · MS severe: MVA ≤ 1.5 cm², very severe ≤ 1.0 cm²",
+            "de": "mittl. Gradient < 5 mmHg · MS schwer: MÖF ≤ 1,5 cm², sehr schwer ≤ 1,0 cm²",
+            "ar": "الممال المتوسط < 5 · تضيّق شديد: المساحة ≤ 1.5 سم²، شديد جداً ≤ 1.0 سم²"
           },
           "overlay": {
             "type": "CURSOR",
@@ -9230,9 +9230,9 @@
         "ar": "تضيق تاجي شديد"
       },
       "findings": {
-        "en": "Rheumatic: thickened leaflets, commissural fusion, diastolic 'hockey-stick' doming of the anterior leaflet, enlarged LA. MVA < 1.0 cm² (PHT > 220 ms; MVA = 220 / PHT – see Rechner).",
-        "de": "Rheumatisch: verdickte Segel, Kommissurenfusion, diastolisches „Hockeyschläger“-Doming des vorderen Segels, großer LA. MÖF < 1,0 cm² (PHT > 220 ms; MÖF = 220 / PHT – siehe Rechner).",
-        "ar": "روماتيزمي: وريقات سميكة، التحام الصوارين، انتفاخ الوريقة الأمامية بشكل «عصا الهوكي» في الانبساط، أذين أيسر متوسّع. المساحة < 1.0 سم² (PHT > 220 ms؛ المساحة = 220 / PHT – انظر الحاسبات)."
+        "en": "Rheumatic: thickened leaflets, commissural fusion, diastolic 'hockey-stick' doming of the anterior leaflet, enlarged LA. MVA ≤ 1.5 cm² (PHT ≥ 150 ms; very severe ≤ 1.0 cm²; MVA = 220 / PHT – see Rechner).",
+        "de": "Rheumatisch: verdickte Segel, Kommissurenfusion, diastolisches „Hockeyschläger“-Doming des vorderen Segels, großer LA. MÖF ≤ 1,5 cm² (PHT ≥ 150 ms; sehr schwer ≤ 1,0 cm²; MÖF = 220 / PHT – siehe Rechner).",
+        "ar": "روماتيزمي: وريقات سميكة، التحام الصوارين، انتفاخ الوريقة الأمامية بشكل «عصا الهوكي» في الانبساط، أذين أيسر متوسّع. المساحة ≤ 1.5 سم² (PHT ≥ 150 ms؛ شديد جداً ≤ 1.0 سم²؛ المساحة = 220 / PHT – انظر الحاسبات)."
       },
       "views": [
         "plax_standard",
