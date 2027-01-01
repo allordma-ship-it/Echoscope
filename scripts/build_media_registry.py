@@ -188,6 +188,8 @@ def main():
                      extra.get("license", "UNVERIFIED"), url=extra.get("sourceUrl"), original=extra.get("originalFilename"),
                      status=extra.get("commercialUse"))
         base.update({k: v for k, v in extra.items() if k in base})
+        # Shown by the app instead of the replaced clip's caption / aspect (CaseMedia.displayed()).
+        base.update({k: extra[k] for k in ("caption", "aspect") if k in extra})
         reg[base["path"]] = base
     for original, substitute in overrides.get("replacements", {}).items():
         if original not in reg:

@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import coil.ImageLoader
 import coil.decode.SvgDecoder
+import com.sonopulse.echoguide.core.data.LocalizedText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -33,7 +34,11 @@ data class MediaEntry(
     val shareAlike: Boolean = false,
     val replacementStatus: String? = null,
     /** Asset path that is shown instead of [path] (e.g. a commercially licensed substitute); null = [path]. */
-    val replacement: String? = null
+    val replacement: String? = null,
+    /** What a substitute clip shows; used instead of the caption written for the clip it replaces. */
+    val caption: LocalizedText? = null,
+    /** Width / height of a substitute clip. */
+    val aspect: Float? = null
 )
 
 @Serializable
@@ -85,6 +90,9 @@ object MediaRegistry {
     fun assetUri(path: String): String = "file:///android_asset/${resolve(path)}"
 
     fun entry(path: String): MediaEntry? = snapshot.entries[path]
+
+    /** Entry of the file shown instead of [path], or null when [path] itself is shown. */
+    fun replacementEntry(path: String): MediaEntry? = snapshot.replacements[path]?.let { snapshot.entries[it] }
 }
 
 /**

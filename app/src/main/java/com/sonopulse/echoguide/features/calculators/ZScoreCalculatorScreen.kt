@@ -175,8 +175,8 @@ fun ZScoreCalculatorScreen(modifier: Modifier = Modifier) {
     var menuExpanded by remember { mutableStateOf(false) }
 
     val structure = CardiacStructure.valueOf(structureName)
-    val weight = weightText.toPositiveDoubleOrNull()?.takeIf { it <= 250.0 }
-    val height = heightText.toPositiveDoubleOrNull()?.takeIf { it <= 250.0 }
+    val weight = weightText.inRange(EchoInputRange.WEIGHT_KG)
+    val height = heightText.inRange(EchoInputRange.HEIGHT_CM)
     val measured = measuredText.toPositiveDoubleOrNull()?.takeIf { it <= 120.0 }
     val bsa = if (weight != null && height != null) ZScoreMath.haycockBsa(weight, height) else null
 
@@ -210,14 +210,16 @@ fun ZScoreCalculatorScreen(modifier: Modifier = Modifier) {
                     onValueChange = { weightText = it },
                     label = stringResource(R.string.zscore_weight),
                     isError = weightText.isNotBlank() && weight == null,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    range = EchoInputRange.WEIGHT_KG
                 )
                 EchoNumberField(
                     value = heightText,
                     onValueChange = { heightText = it },
                     label = stringResource(R.string.zscore_height),
                     isError = heightText.isNotBlank() && height == null,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    range = EchoInputRange.HEIGHT_CM
                 )
             }
             Spacer(Modifier.height(12.dp))

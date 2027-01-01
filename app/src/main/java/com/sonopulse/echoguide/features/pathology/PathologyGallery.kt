@@ -119,7 +119,7 @@ fun PathologyGallery(protocol: EchoProtocol, cases: List<PathologyCase>, languag
         }
         Text(case.title.get(language), color = EchoPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         // Media: real loops first, then the still images; each with its own credit and licence.
-        val media = case.media
+        val media = remember(case) { case.media.map { it.displayed() } }
         val index = imageIndex.coerceIn(0, (media.size - 1).coerceAtLeast(0))
         val item = media.getOrNull(index)
         // One player for every loop of every case (a single hardware decoder), paused while a still is

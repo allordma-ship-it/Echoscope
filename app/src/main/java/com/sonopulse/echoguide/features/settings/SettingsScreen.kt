@@ -84,6 +84,7 @@ import com.sonopulse.echoguide.core.data.AppLanguage
 import com.sonopulse.echoguide.core.data.EchoProtocol
 import com.sonopulse.echoguide.core.data.ProtocolState
 import com.sonopulse.echoguide.core.data.ThemeMode
+import com.sonopulse.echoguide.core.media.MediaRegistry
 import com.sonopulse.echoguide.core.ui.EchoBackground
 import com.sonopulse.echoguide.core.ui.EchoCaution
 import com.sonopulse.echoguide.core.ui.EchoCritical
@@ -426,12 +427,15 @@ private fun Divider() {
     Box(Modifier.fillMaxWidth().height(1.dp).background(EchoSurfaceHigh))
 }
 
-/** One line per view: author, licence and platform of its real cine loop (from the protocol). */
+/** One line per view loop and per replaced pathology loop: author, licence and platform of the clip shown. */
 private fun clipCredits(protocol: EchoProtocol?, language: AppLanguage): String =
-    protocol?.allViews.orEmpty().joinToString("\n") { v ->
+    (protocol?.allViews.orEmpty().map { v ->
         val s = v.videoSource
         "• ${v.title.get(language)}: ${s.author.orEmpty()} · ${s.license.orEmpty()} · ${s.platform}"
-    }
+    } + protocol?.pathology.orEmpty().flatMap { it.media }.filter { MediaRegistry.replacementEntry(it.asset) != null }.map {
+        val m = it.displayed()
+        "• ${m.caption.get(language)}: ${m.credit} · ${m.license}"
+    }).joinToString("\n")
 
 /** Guideline sources of the calculators and the valve / pathology modules (with the protocol's own six). */
 private val GUIDELINE_REFERENCES = listOf(

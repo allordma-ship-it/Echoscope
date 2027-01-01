@@ -166,9 +166,9 @@ object AdvancedEchoCalc {
 // UI
 // ---------------------------------------------------------------------------------------------
 
-private fun String.inRange(range: ClosedFloatingPointRange<Double>): Double? = num()?.takeIf { it in range }
+internal fun String.inRange(range: ClosedFloatingPointRange<Double>): Double? = num()?.takeIf { it in range }
 
-private fun String.invalid(range: ClosedFloatingPointRange<Double>): Boolean = isNotBlank() && inRange(range) == null
+internal fun String.invalid(range: ClosedFloatingPointRange<Double>): Boolean = isNotBlank() && inRange(range) == null
 
 @Composable
 private fun SexSelector(sex: Sex, onSex: (Sex) -> Unit, showReset: Boolean = false, onReset: (() -> Unit)? = null) {

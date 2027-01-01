@@ -493,4 +493,19 @@ data class CaseMedia(
     val source: String
 ) {
     val isLoop: Boolean get() = asset.endsWith(".mp4")
+
+    /**
+     * Caption, credit, licence and aspect of the file actually on screen: when the media registry
+     * replaces [asset], those of the substitute. [asset] stays the original path (it is resolved on load).
+     */
+    fun displayed(): CaseMedia {
+        val shown = MediaRegistry.replacementEntry(asset) ?: return this
+        return copy(
+            aspect = shown.aspect ?: aspect,
+            caption = shown.caption ?: caption,
+            credit = shown.author ?: shown.source.orEmpty(),
+            license = shown.license.orEmpty(),
+            source = shown.sourceUrl.orEmpty()
+        )
+    }
 }

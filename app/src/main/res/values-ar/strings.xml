@@ -173,6 +173,7 @@
     <string name="calc_normal_lvef">LVEF طبيعي</string>
     <string name="calc_reduced_lvef_myocardial_disease">LVEF منخفض / مرض عضلي قلبي</string>
     <string name="calc_optional">اختياري:</string>
+    <string name="calc_valid_range">المجال المقبول: %1$s</string>
     <string name="calc_enter_mitral_e_and_a">أدخل E وA (PW عند أطراف الوريقات) وe\' الحاجزي والجانبي (TDI).</string>
     <string name="calc_normal_ef_criteria_positive">معايير EF الطبيعي الإيجابية</string>
     <string name="calc_filling_pressure_criteria_positive">معايير ضغط الامتلاء الإيجابية</string>
