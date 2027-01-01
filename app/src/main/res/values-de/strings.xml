@@ -165,6 +165,7 @@
     <string name="calc_normal_lvef">Normale LVEF</string>
     <string name="calc_reduced_lvef_myocardial_disease">Reduzierte LVEF / Myokarderkrankung</string>
     <string name="calc_optional">Optional:</string>
+    <string name="calc_valid_range">Gültiger Bereich: %1$s</string>
     <string name="calc_enter_mitral_e_and_a">Mitral-E und -A (PW an den Segelspitzen) sowie e\' septal / lateral (TDI) eingeben.</string>
     <string name="calc_normal_ef_criteria_positive">Kriterien bei normaler EF positiv</string>
     <string name="calc_filling_pressure_criteria_positive">Füllungsdruck-Kriterien positiv</string>

@@ -1,11 +1,17 @@
 package com.sonopulse.echoguide
 
 import com.sonopulse.echoguide.core.ui.acceptNumberInput
+import com.sonopulse.echoguide.core.ui.rangeLabel
 import com.sonopulse.echoguide.features.calculators.EchoCalc
+import com.sonopulse.echoguide.features.calculators.EchoInputRange
 import com.sonopulse.echoguide.features.calculators.Severity
+import com.sonopulse.echoguide.features.calculators.inRange
+import com.sonopulse.echoguide.features.calculators.invalid
 import com.sonopulse.echoguide.features.calculators.normalizeNumberInput
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EchoCalcTest {
@@ -114,5 +120,29 @@ class EchoCalcTest {
         assertEquals(false, acceptNumberInput("2a"))
         assertEquals(false, acceptNumberInput("-2"))
         assertEquals(false, acceptNumberInput("12345678"))                    // more than 7 characters
+    }
+
+    @Test
+    fun wrongUnitsAreRejected() {
+        assertNull("IVC 18 mm typed as cm", "18".inRange(EchoInputRange.IVC_CM))
+        assertNull("E 0.8 m/s typed as cm/s", "0.8".inRange(EchoInputRange.MITRAL_E_A_CM_S))
+        assertNull("e' 0.08 m/s typed as cm/s", "0.08".inRange(EchoInputRange.E_PRIME_CM_S))
+        assertNull("TR 280 cm/s typed as m/s", "280".inRange(EchoInputRange.TR_VMAX_M_S))
+        assertNull("LVOT VTI 0.2 m typed as cm", "0.2".inRange(EchoInputRange.LVOT_VTI_CM))
+        assertNull("height 1.10 m typed as cm", "1.10".inRange(EchoInputRange.HEIGHT_CM))
+        assertTrue("18".invalid(EchoInputRange.IVC_CM))
+        assertFalse("an empty field is not an error", "".invalid(EchoInputRange.IVC_CM))
+    }
+
+    @Test
+    fun plausibleValuesAreAccepted() {
+        assertEquals(1.8, "1,8".inRange(EchoInputRange.IVC_CM)!!, 1e-9)
+        assertEquals(80.0, "٨٠".inRange(EchoInputRange.MITRAL_E_A_CM_S)!!, 1e-9)
+        assertEquals(3.0, "3".inRange(EchoInputRange.E_PRIME_CM_S)!!, 1e-9)
+        // Preterm newborn and adolescent
+        assertEquals(0.6, "0.6".inRange(EchoInputRange.WEIGHT_KG)!!, 1e-9)
+        assertEquals(31.0, "31".inRange(EchoInputRange.HEIGHT_CM)!!, 1e-9)
+        assertEquals(185.0, "185".inRange(EchoInputRange.HEIGHT_CM)!!, 1e-9)
+        assertEquals("0.2–5", rangeLabel(EchoInputRange.IVC_CM))
     }
 }

@@ -168,6 +168,7 @@
     <string name="calc_normal_lvef">Normal LVEF</string>
     <string name="calc_reduced_lvef_myocardial_disease">Reduced LVEF / myocardial disease</string>
     <string name="calc_optional">Optional:</string>
+    <string name="calc_valid_range">Valid range: %1$s</string>
     <string name="calc_enter_mitral_e_and_a">Enter mitral E and A (PW at the leaflet tips) and septal / lateral e\' (TDI).</string>
     <string name="calc_normal_ef_criteria_positive">Normal-EF criteria positive</string>
     <string name="calc_filling_pressure_criteria_positive">Filling-pressure criteria positive</string>

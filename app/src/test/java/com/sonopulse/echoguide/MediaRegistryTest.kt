@@ -1,8 +1,11 @@
 package com.sonopulse.echoguide
 
+import com.sonopulse.echoguide.core.data.EchoProtocol
+import com.sonopulse.echoguide.core.data.EchoRepository
 import com.sonopulse.echoguide.core.media.CommercialUse
 import com.sonopulse.echoguide.core.media.MediaRegistry
 import java.io.File
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -77,5 +80,28 @@ class MediaRegistryTest {
         assertEquals("loops/apical_4c.mp4", MediaRegistry.resolve("loops/apical_4c.mp4"))
         assertNull(MediaRegistry.entry("unknown.mp4"))
         MediaRegistry.install(registry)   // restore identity for other tests
+    }
+
+    @Test
+    fun replacedPathologyClipsShowTheirOwnCaptionCreditAndLicence() {
+        MediaRegistry.install(registry)
+        val protocol = Json { ignoreUnknownKeys = true }
+            .decodeFromString(EchoProtocol.serializer(), File(assets, EchoRepository.PROTOCOL_ASSET).readText())
+        val byPath = registry.assets.associateBy { it.path }
+        protocol.pathology.flatMap { it.media }.forEach { m ->
+            val shown = m.displayed()
+            val substitute = byPath[m.asset]?.replacement?.let { byPath.getValue(it) }
+            if (substitute == null) {
+                assertEquals(m, shown)
+            } else {
+                val caption = substitute.caption
+                assertTrue("${substitute.path} caption", caption != null && caption.de != null && caption.ar != null)
+                assertEquals(caption, shown.caption)
+                assertEquals(substitute.author, shown.credit)
+                assertEquals(substitute.license, shown.license)
+                assertEquals(substitute.sourceUrl, shown.source)
+                assertEquals("resolved on load", m.asset, shown.asset)
+            }
+        }
     }
 }

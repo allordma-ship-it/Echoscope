@@ -8,9 +8,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.sonopulse.echoguide.R
 
 /** Decimal separators the number fields accept: '.', ',' and the Arabic decimal separator '٫'. */
 private fun Char.isDecimalSeparator() = this == '.' || this == ',' || this == '٫'
@@ -25,6 +27,10 @@ internal fun acceptNumberInput(input: String, maxLength: Int = 7): Boolean =
         input.all { it.isDigit() || it.isDecimalSeparator() } &&
         input.count { it.isDecimalSeparator() } <= 1
 
+/** "0.2–5": the limits without trailing zeros. */
+internal fun rangeLabel(range: ClosedFloatingPointRange<Double>): String =
+    "${range.start.toString().removeSuffix(".0")}–${range.endInclusive.toString().removeSuffix(".0")}"
+
 /** The one numeric input of the app (calculators and Z-scores): decimal keyboard, filtered input. */
 @Composable
 fun EchoNumberField(
@@ -35,7 +41,9 @@ fun EchoNumberField(
     imeAction: ImeAction = ImeAction.Next,
     modifier: Modifier = Modifier.fillMaxWidth(),
     /** Unit shown after the number ("cm/s"), so the label stays short enough not to be cut off. */
-    unit: String? = null
+    unit: String? = null,
+    /** Accepted values, shown under the field while [isError] is set (usually a wrong unit). */
+    range: ClosedFloatingPointRange<Double>? = null
 ) {
     OutlinedTextField(
         value = value,
@@ -44,6 +52,9 @@ fun EchoNumberField(
         singleLine = true,
         isError = isError,
         suffix = unit?.let { u -> { Text(ltr(u), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        supportingText = if (isError && range != null) {
+            { Text(stringResource(R.string.calc_valid_range, ltr(rangeLabel(range)))) }
+        } else null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         modifier = modifier.padding(vertical = 3.dp)
     )

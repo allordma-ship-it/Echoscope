@@ -129,7 +129,7 @@ object SpotQuiz {
                 val pool = cases.filter { "${SpotQuizKind.PATHOLOGY.name}:${it.id}" != previousKey }.ifEmpty { cases }
                 val case = pool.random(random)
                 // Prefer the case's own pathology loops: the first media can be a generic colour loop.
-                val media = case.media.filter { it.asset.startsWith("pathology/") }.ifEmpty { case.media }.random(random)
+                val media = case.media.filter { it.asset.startsWith("pathology/") }.ifEmpty { case.media }.random(random).displayed()
                 val options = (cases.filter { it.id != case.id }.shuffled(random).take(OPTIONS - 1) + case).shuffled(random)
                 SpotQuestion(SpotQuizKind.PATHOLOGY, media.asset, media.isLoop, media.aspect, case.id, options.map { it.id })
             }

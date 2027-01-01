@@ -1583,7 +1583,13 @@
    "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
    "replacementStatus": "REPLACE_OR_LICENSE_BEFORE_COMMERCIAL_RELEASE",
    "replacement": null,
-   "note": null
+   "note": null,
+   "caption": {
+    "en": "Colour: dilated aortic root with AR (PLAX)",
+    "de": "Farbe: dilatierte Aortenwurzel mit AI (PLAX)",
+    "ar": "دوبلر ملون: توسع جذر الأبهر مع قلس (PLAX)"
+   },
+   "aspect": 1.4286
   },
   {
    "id": "media_pocus_hd_ar_moderate",
@@ -1602,7 +1608,13 @@
    "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
    "replacementStatus": "REPLACE_OR_LICENSE_BEFORE_COMMERCIAL_RELEASE",
    "replacement": null,
-   "note": null
+   "note": null,
+   "caption": {
+    "en": "Colour: moderate AR (PLAX)",
+    "de": "Farbe: mittelgradige AI (PLAX)",
+    "ar": "دوبلر ملون: قلس أبهري متوسط (PLAX)"
+   },
+   "aspect": 1.3333
   },
   {
    "id": "media_pocus_hd_as_severe",
@@ -1621,7 +1633,13 @@
    "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
    "replacementStatus": "REPLACE_OR_LICENSE_BEFORE_COMMERCIAL_RELEASE",
    "replacement": null,
-   "note": null
+   "note": null,
+   "caption": {
+    "en": "2D loop: severe AS (PLAX)",
+    "de": "2D-Loop: schwere AS (PLAX)",
+    "ar": "مقطع 2D: تضيق أبهري شديد (PLAX)"
+   },
+   "aspect": 1.3333
   },
   {
    "id": "media_pocus_hd_cardiac_tamponade",
@@ -1640,7 +1658,13 @@
    "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
    "replacementStatus": "REPLACE_OR_LICENSE_BEFORE_COMMERCIAL_RELEASE",
    "replacement": null,
-   "note": null
+   "note": null,
+   "caption": {
+    "en": "2D loop: cardiac tamponade",
+    "de": "2D-Loop: Perikardtamponade",
+    "ar": "مقطع 2D: سطام قلبي"
+   },
+   "aspect": 1.3333
   },
   {
    "id": "media_pocus_hd_dcm_biventricular",
@@ -1659,7 +1683,13 @@
    "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
    "replacementStatus": "REPLACE_OR_LICENSE_BEFORE_COMMERCIAL_RELEASE",
    "replacement": null,
-   "note": null
+   "note": null,
+   "caption": {
+    "en": "2D loop: biventricular failure",
+    "de": "2D-Loop: biventrikuläres Versagen",
+    "ar": "مقطع 2D: قصور البطينين"
+   },
+   "aspect": 1.2
   },
   {
    "id": "media_pocus_hd_mr_jet",
@@ -1678,7 +1708,13 @@
    "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
    "replacementStatus": "REPLACE_OR_LICENSE_BEFORE_COMMERCIAL_RELEASE",
    "replacement": null,
-   "note": null
+   "note": null,
+   "caption": {
+    "en": "Colour: MR jet (A4C)",
+    "de": "Farbe: MI-Jet (A4C)",
+    "ar": "دوبلر ملون: نفث القلس التاجي (A4C)"
+   },
+   "aspect": 1.6598
   },
   {
    "id": "media_pocus_hd_rv_strain_dsign",
@@ -1697,7 +1733,13 @@
    "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
    "replacementStatus": "REPLACE_OR_LICENSE_BEFORE_COMMERCIAL_RELEASE",
    "replacement": null,
-   "note": null
+   "note": null,
+   "caption": {
+    "en": "RV strain: dilated RV, D-sign (PSAX)",
+    "de": "RV-Belastung: dilatierter RV, D-Sign (PSAX)",
+    "ar": "إجهاد البطين الأيمن: توسع RV وعلامة D ‏(PSAX)"
+   },
+   "aspect": 1.581
   },
   {
    "id": "media_pocus_hd_tr_color",
@@ -1716,7 +1758,13 @@
    "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
    "replacementStatus": "REPLACE_OR_LICENSE_BEFORE_COMMERCIAL_RELEASE",
    "replacement": null,
-   "note": null
+   "note": null,
+   "caption": {
+    "en": "Colour: TR",
+    "de": "Farbe: TI",
+    "ar": "دوبلر ملون: قلس ثلاثي الشرف"
+   },
+   "aspect": 1.3333
   },
   {
    "id": "orientation_apical_2c",

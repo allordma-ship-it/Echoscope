@@ -87,6 +87,25 @@ data class DiastolicResult(
 
 data class MvaResult(val mvaCm2: Double, val severity: Severity)
 
+/**
+ * Accepted calculator inputs. Wide enough for extreme pathology, narrow enough to reject the usual
+ * unit mistakes (mm for cm, m/s for cm/s, m for cm) instead of computing a wrong result from them.
+ */
+object EchoInputRange {
+    val LVOT_DIAMETER_CM = 1.0..4.0
+    val LVOT_VTI_CM = 3.0..60.0
+    val AV_VTI_CM = 5.0..250.0
+    val TR_VMAX_M_S = 0.5..7.0
+    val IVC_CM = 0.2..5.0
+    val COLLAPSE_PERCENT = 0.0..100.0
+    val MITRAL_E_A_CM_S = 10.0..300.0
+    val E_PRIME_CM_S = 1.0..35.0
+    val LAVI_ML_M2 = 5.0..250.0
+    val PHT_MS = 20.0..800.0
+    val WEIGHT_KG = 0.4..250.0
+    val HEIGHT_CM = 25.0..250.0
+}
+
 object EchoCalc {
     /** LVOT area = π (D/2)², SV = area × LVOT VTI, AVA = SV / AV VTI (cm, cm², ml). */
     fun continuity(lvotDiameterCm: Double, lvotVtiCm: Double, avVtiCm: Double): ContinuityResult {
@@ -299,13 +318,15 @@ private fun AvaCalculator(language: AppLanguage) {
     CalcTitle(stringResource(R.string.calc_aortic_valve_area_continuity_equation), language,
         "SV = π·(D/2)²·VTI(LVOT)   ·   AVA = SV / VTI(AV)")
     EchoCard {
-        EchoNumberField(d, { d = it }, stringResource(R.string.calc_lvot_diameter_cm), d.isNotBlank() && d.num()?.takeIf { it in 1.0..4.0 } == null)
-        EchoNumberField(lvot, { lvot = it }, "LVOT VTI (cm)", lvot.isNotBlank() && lvot.num() == null)
-        EchoNumberField(av, { av = it }, "AV VTI (cm)", av.isNotBlank() && av.num() == null, ImeAction.Done)
+        EchoNumberField(d, { d = it }, stringResource(R.string.calc_lvot_diameter_cm), d.invalid(EchoInputRange.LVOT_DIAMETER_CM),
+            range = EchoInputRange.LVOT_DIAMETER_CM)
+        EchoNumberField(lvot, { lvot = it }, "LVOT VTI (cm)", lvot.invalid(EchoInputRange.LVOT_VTI_CM), range = EchoInputRange.LVOT_VTI_CM)
+        EchoNumberField(av, { av = it }, "AV VTI (cm)", av.invalid(EchoInputRange.AV_VTI_CM), ImeAction.Done,
+            range = EchoInputRange.AV_VTI_CM)
     }
-    val dv = d.num()?.takeIf { it in 1.0..4.0 }
-    val lv = lvot.num()
-    val avv = av.num()
+    val dv = d.inRange(EchoInputRange.LVOT_DIAMETER_CM)
+    val lv = lvot.inRange(EchoInputRange.LVOT_VTI_CM)
+    val avv = av.inRange(EchoInputRange.AV_VTI_CM)
     EchoCard {
         if (dv == null || lv == null || avv == null) {
             Hint(stringResource(R.string.calc_enter_lvot_diameter_plax_mid), language)
@@ -333,15 +354,16 @@ private fun RvspCalculator(language: AppLanguage) {
     CalcTitle(stringResource(R.string.calc_systolic_pa_pressure_spap_rvsp), language,
         "RVSP = 4 · (TR Vmax)² + RAP")
     EchoCard {
-        EchoNumberField(v, { v = it }, "TR Vmax (m/s)", v.isNotBlank() && v.num()?.takeIf { it <= 7 } == null)
+        EchoNumberField(v, { v = it }, "TR Vmax (m/s)", v.invalid(EchoInputRange.TR_VMAX_M_S), range = EchoInputRange.TR_VMAX_M_S)
         EchoNumberField(ivc, { ivc = it }, stringResource(R.string.calc_ivc_diameter_cm),
-            ivc.isNotBlank() && ivc.num() == null)
+            ivc.invalid(EchoInputRange.IVC_CM), range = EchoInputRange.IVC_CM)
         EchoNumberField(collapse, { collapse = it }, stringResource(R.string.calc_ivc_collapse_on_sniff),
-            collapse.isNotBlank() && normalizeNumberInput(collapse).trim().toDoubleOrNull()?.takeIf { it in 0.0..100.0 } == null, ImeAction.Done)
+            collapse.isNotBlank() && normalizeNumberInput(collapse).trim().toDoubleOrNull()?.takeIf { it in EchoInputRange.COLLAPSE_PERCENT } == null,
+            ImeAction.Done, range = EchoInputRange.COLLAPSE_PERCENT)
     }
-    val vv = v.num()?.takeIf { it <= 7 }
-    val iv = ivc.num()
-    val c = normalizeNumberInput(collapse).trim().toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
+    val vv = v.inRange(EchoInputRange.TR_VMAX_M_S)
+    val iv = ivc.inRange(EchoInputRange.IVC_CM)
+    val c = normalizeNumberInput(collapse).trim().toDoubleOrNull()?.takeIf { it in EchoInputRange.COLLAPSE_PERCENT }
     EchoCard {
         if (vv == null || iv == null || c == null) {
             Hint(stringResource(R.string.calc_enter_tr_vmax_cw_a4c), language)
@@ -386,25 +408,33 @@ private fun DiastoleCalculator(language: AppLanguage) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(e, { e = it }, "E", e.isNotBlank() && e.num() == null, modifier = Modifier.weight(1f), unit = "cm/s")
-            EchoNumberField(a, { a = it }, "A", a.isNotBlank() && a.num() == null, modifier = Modifier.weight(1f), unit = "cm/s")
+            EchoNumberField(e, { e = it }, "E", e.invalid(EchoInputRange.MITRAL_E_A_CM_S), modifier = Modifier.weight(1f), unit = "cm/s",
+                range = EchoInputRange.MITRAL_E_A_CM_S)
+            EchoNumberField(a, { a = it }, "A", a.invalid(EchoInputRange.MITRAL_E_A_CM_S), modifier = Modifier.weight(1f), unit = "cm/s",
+                range = EchoInputRange.MITRAL_E_A_CM_S)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(sept, { sept = it }, "e' septal", sept.isNotBlank() && sept.num() == null, modifier = Modifier.weight(1f), unit = "cm/s")
-            EchoNumberField(lat, { lat = it }, "e' lateral", lat.isNotBlank() && lat.num() == null, modifier = Modifier.weight(1f), unit = "cm/s")
+            EchoNumberField(sept, { sept = it }, "e' septal", sept.invalid(EchoInputRange.E_PRIME_CM_S), modifier = Modifier.weight(1f), unit = "cm/s",
+                range = EchoInputRange.E_PRIME_CM_S)
+            EchoNumberField(lat, { lat = it }, "e' lateral", lat.invalid(EchoInputRange.E_PRIME_CM_S), modifier = Modifier.weight(1f), unit = "cm/s",
+                range = EchoInputRange.E_PRIME_CM_S)
         }
         Text(stringResource(R.string.calc_optional), style = MaterialTheme.typography.labelMedium, color = EchoMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(tr, { tr = it }, "TR Vmax", tr.isNotBlank() && tr.num() == null, modifier = Modifier.weight(1f), unit = "m/s")
-            EchoNumberField(lavi, { lavi = it }, "LAVI", lavi.isNotBlank() && lavi.num() == null, ImeAction.Done, Modifier.weight(1f), unit = "ml/m²")
+            EchoNumberField(tr, { tr = it }, "TR Vmax", tr.invalid(EchoInputRange.TR_VMAX_M_S), modifier = Modifier.weight(1f), unit = "m/s",
+                range = EchoInputRange.TR_VMAX_M_S)
+            EchoNumberField(lavi, { lavi = it }, "LAVI", lavi.invalid(EchoInputRange.LAVI_ML_M2), ImeAction.Done, Modifier.weight(1f), unit = "ml/m²",
+                range = EchoInputRange.LAVI_ML_M2)
         }
     }
-    val ev = e.num()
-    val av = a.num()
-    val sv = sept.num()
-    val lv = lat.num()
+    val ev = e.inRange(EchoInputRange.MITRAL_E_A_CM_S)
+    val av = a.inRange(EchoInputRange.MITRAL_E_A_CM_S)
+    val sv = sept.inRange(EchoInputRange.E_PRIME_CM_S)
+    val lv = lat.inRange(EchoInputRange.E_PRIME_CM_S)
+    // An implausible optional value blocks the result; ignoring it could change the grade unnoticed.
+    val optionalInvalid = tr.invalid(EchoInputRange.TR_VMAX_M_S) || lavi.invalid(EchoInputRange.LAVI_ML_M2)
     EchoCard {
-        if (ev == null || av == null || sv == null || lv == null) {
+        if (ev == null || av == null || sv == null || lv == null || optionalInvalid) {
             Hint(stringResource(R.string.calc_enter_mitral_e_and_a), language)
         } else {
             val r = EchoCalc.diastolic(ev, av, sv, lv, tr.num(), lavi.num(), normalLvef)
@@ -444,9 +474,9 @@ private fun MvaCalculator(language: AppLanguage) {
     CalcTitle(stringResource(R.string.calc_mitral_valve_area_pressure_half), language,
         "MVA = 220 / PHT")
     EchoCard {
-        EchoNumberField(pht, { pht = it }, "PHT (ms)", pht.isNotBlank() && pht.num()?.takeIf { it in 20.0..800.0 } == null, ImeAction.Done)
+        EchoNumberField(pht, { pht = it }, "PHT (ms)", pht.invalid(EchoInputRange.PHT_MS), ImeAction.Done, range = EchoInputRange.PHT_MS)
     }
-    val p = pht.num()?.takeIf { it in 20.0..800.0 }
+    val p = pht.inRange(EchoInputRange.PHT_MS)
     EchoCard {
         if (p == null) {
             Hint(stringResource(R.string.calc_measure_pht_on_the_cw), language)

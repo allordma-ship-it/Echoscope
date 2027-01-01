@@ -20,7 +20,13 @@
    "license": "CC BY-NC 4.0",
    "commercialUse": "NON_COMMERCIAL_ONLY",
    "originalFilename": "Severe Aortic Stenosis",
-   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
+   "caption": {
+    "en": "2D loop: severe AS (PLAX)",
+    "de": "2D-Loop: schwere AS (PLAX)",
+    "ar": "مقطع 2D: تضيق أبهري شديد (PLAX)"
+   },
+   "aspect": 1.3333
   },
   {
    "path": "media/pocus_hd/ar_moderate.mp4",
@@ -31,7 +37,13 @@
    "license": "CC BY-NC 4.0",
    "commercialUse": "NON_COMMERCIAL_ONLY",
    "originalFilename": "Moderate Aortic Regurgitation",
-   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
+   "caption": {
+    "en": "Colour: moderate AR (PLAX)",
+    "de": "Farbe: mittelgradige AI (PLAX)",
+    "ar": "دوبلر ملون: قلس أبهري متوسط (PLAX)"
+   },
+   "aspect": 1.3333
   },
   {
    "path": "media/pocus_hd/mr_jet.mp4",
@@ -42,7 +54,13 @@
    "license": "CC BY-NC 4.0",
    "commercialUse": "NON_COMMERCIAL_ONLY",
    "originalFilename": "Mitral Regurgitation Jet",
-   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
+   "caption": {
+    "en": "Colour: MR jet (A4C)",
+    "de": "Farbe: MI-Jet (A4C)",
+    "ar": "دوبلر ملون: نفث القلس التاجي (A4C)"
+   },
+   "aspect": 1.6598
   },
   {
    "path": "media/pocus_hd/tr_color.mp4",
@@ -53,7 +71,13 @@
    "license": "CC BY-NC 4.0",
    "commercialUse": "NON_COMMERCIAL_ONLY",
    "originalFilename": "Tricuspid Regurgitation",
-   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
+   "caption": {
+    "en": "Colour: TR",
+    "de": "Farbe: TI",
+    "ar": "دوبلر ملون: قلس ثلاثي الشرف"
+   },
+   "aspect": 1.3333
   },
   {
    "path": "media/pocus_hd/rv_strain_dsign.mp4",
@@ -64,7 +88,13 @@
    "license": "CC BY-NC 4.0",
    "commercialUse": "NON_COMMERCIAL_ONLY",
    "originalFilename": "RV Strain with RV dilation and D-sign on PSSA",
-   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
+   "caption": {
+    "en": "RV strain: dilated RV, D-sign (PSAX)",
+    "de": "RV-Belastung: dilatierter RV, D-Sign (PSAX)",
+    "ar": "إجهاد البطين الأيمن: توسع RV وعلامة D ‏(PSAX)"
+   },
+   "aspect": 1.581
   },
   {
    "path": "media/pocus_hd/dcm_biventricular.mp4",
@@ -75,7 +105,13 @@
    "license": "CC BY-NC 4.0",
    "commercialUse": "NON_COMMERCIAL_ONLY",
    "originalFilename": "Biventricular Failure",
-   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
+   "caption": {
+    "en": "2D loop: biventricular failure",
+    "de": "2D-Loop: biventrikuläres Versagen",
+    "ar": "مقطع 2D: قصور البطينين"
+   },
+   "aspect": 1.2
   },
   {
    "path": "media/pocus_hd/cardiac_tamponade.mp4",
@@ -86,7 +122,13 @@
    "license": "CC BY-NC 4.0",
    "commercialUse": "NON_COMMERCIAL_ONLY",
    "originalFilename": "Cardiac Tamponade Found During RUSH Exam",
-   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
+   "caption": {
+    "en": "2D loop: cardiac tamponade",
+    "de": "2D-Loop: Perikardtamponade",
+    "ar": "مقطع 2D: سطام قلبي"
+   },
+   "aspect": 1.3333
   },
   {
    "path": "media/pocus_hd/aortic_root_ar.mp4",
@@ -97,7 +139,13 @@
    "license": "CC BY-NC 4.0",
    "commercialUse": "NON_COMMERCIAL_ONLY",
    "originalFilename": "Aortic Root Dilation with Aortic Regurgitation",
-   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override"
+   "modifications": "GIF converted to H.264 MP4 (CRF 18, no audio); registered as reversible HD override",
+   "caption": {
+    "en": "Colour: dilated aortic root with AR (PLAX)",
+    "de": "Farbe: dilatierte Aortenwurzel mit AI (PLAX)",
+    "ar": "دوبلر ملون: توسع جذر الأبهر مع قلس (PLAX)"
+   },
+   "aspect": 1.4286
   }
  ]
 }
