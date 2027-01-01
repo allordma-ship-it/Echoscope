@@ -1,7 +1,7 @@
 # EchoScope
 
 Offline guide to transthoracic echocardiography (TTE) for Android, in German, English and
-Arabic (RTL). Package `com.sonopulse.echoguide`, minSdk 26, targetSdk 35.
+Arabic (RTL). Package `com.sonopulse.echoguide`, minSdk 26, targetSdk 36.
 
 ## Features
 

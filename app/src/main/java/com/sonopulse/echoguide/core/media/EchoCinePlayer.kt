@@ -59,9 +59,6 @@ import java.lang.ref.WeakReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Duration of one frame at ~30 fps, used for frame-by-frame stepping. */
-const val FRAME_STEP_MS = 33L
-
 /**
  * Builds the single ExoPlayer used for every cine loop.
  *
@@ -218,12 +215,21 @@ class LoopState internal constructor(private val player: ExoPlayer) {
         player.setPlaybackSpeed(value)
     }
 
+    /** Last position set by a seek; while the player still stands there, it shows the frame after it. */
+    private var seekedToMs = -1L
+
+    private fun seek(positionMs: Long) {
+        seekedToMs = positionMs
+        player.seekTo(positionMs)
+    }
+
+    /** Moves by exactly one frame of the current clip, whatever its frame rate. */
+    @OptIn(UnstableApi::class)
     fun stepFrame(forward: Boolean) {
         player.pause()
         frozenPhase = null
-        val target = player.currentPosition + if (forward) FRAME_STEP_MS else -FRAME_STEP_MS
-        val duration = player.duration
-        player.seekTo(target.coerceIn(0L, if (duration > 0) duration else Long.MAX_VALUE))
+        val position = player.currentPosition
+        seek(FrameStep.target(position, forward, player.videoFormat?.frameRate ?: 0f, player.duration, afterSeek = position == seekedToMs))
     }
 
     /**
@@ -234,14 +240,14 @@ class LoopState internal constructor(private val player: ExoPlayer) {
         if (player.isPlaying || player.playWhenReady) player.pause()
         frozenPhase = null
         val duration = player.duration
-        player.seekTo(positionMs.coerceIn(0L, if (duration > 0) duration - 1 else Long.MAX_VALUE))
+        seek(positionMs.coerceIn(0L, if (duration > 0) duration - 1 else Long.MAX_VALUE))
     }
 
     /** Pauses on [positionMs] and shows the frozen-phase badge for [phase]. */
     fun freezeAt(phase: String, positionMs: Long) {
         player.pause()
         val duration = player.duration
-        player.seekTo(positionMs.coerceIn(0L, if (duration > 0) duration - 1 else Long.MAX_VALUE))
+        seek(positionMs.coerceIn(0L, if (duration > 0) duration - 1 else Long.MAX_VALUE))
         frozenPhase = phase
     }
 
