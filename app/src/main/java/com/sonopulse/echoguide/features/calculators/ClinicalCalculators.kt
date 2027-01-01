@@ -58,7 +58,7 @@ import kotlin.math.PI
 import kotlin.math.pow
 
 // ---------------------------------------------------------------------------------------------
-// Clinical echo calculations (ASE / EACVI 2009, 2016, 2017; ESC/ERS 2022 pulmonary hypertension)
+// Clinical echo calculations (ASE / EACVI 2009, 2015, 2017; ASE 2025 diastology; ACC/AHA 2020; ESC/ERS 2022)
 // ---------------------------------------------------------------------------------------------
 
 enum class Severity { NORMAL, MILD, MODERATE, SEVERE, INDETERMINATE }
@@ -69,23 +69,35 @@ data class ContinuityResult(val lvotAreaCm2: Double, val strokeVolumeMl: Double,
 /** Right-atrial pressure from the IVC and the systolic PA / RV pressure from the TR jet. */
 data class RvspResult(val rapMmHg: Int, val gradientMmHg: Double, val rvspMmHg: Double, val phProbability: Severity)
 
-/** Diastolic function (ASE/EACVI 2016 algorithms A and B, LV filling pressure). */
+/** What the ASE 2025 algorithm concludes. */
+enum class DiastolicOutcome {
+    NORMAL,
+    GRADE_1,
+    GRADE_2,
+    GRADE_3,
+    /** LA pressure likely normal after the second step, but the criteria for a grade are not met. */
+    NORMAL_LAP,
+    /** Primary variables discordant or incomplete and no second-step variable entered. */
+    NEEDS_MORE_DATA
+}
+
+/** Diastolic function and LA pressure (ASE 2025): the outcome and how many criteria led to it. */
 data class DiastolicResult(
     val eOverA: Double,
     val eOverEPrimeAverage: Double,
-    val grade: Int?,                    // 0 = normal diastolic function, 1, 2, 3 or null = indeterminate
-    val criteriaPositive: Int,
-    val criteriaAvailable: Int,
-    /** Algorithm A (normal LVEF) criteria: positive / available; null when Algorithm A was not applied. */
-    val normalEfCriteriaPositive: Int? = null,
-    val normalEfCriteriaAvailable: Int? = null
-) {
-    /** True when the grade comes from Algorithm B ([criteriaPositive] / [criteriaAvailable] are its filling-pressure criteria). */
-    val gradedByAlgorithmB: Boolean
-        get() = normalEfCriteriaAvailable == null || (normalEfCriteriaPositive ?: 0) * 2 > normalEfCriteriaAvailable
-}
+    val outcome: DiastolicOutcome,
+    val ePrimeReduced: Boolean,
+    val eOverEPrimeIncreased: Boolean,
+    /** Primary criteria (e', E/e', TR Vmax): positive / available. */
+    val primaryPositive: Int,
+    val primaryAvailable: Int,
+    /** Second step (LARS, pulmonary vein S/D, LAVI, IVRT): positive / available; 0 / 0 when not needed or not entered. */
+    val secondStepPositive: Int = 0,
+    val secondStepAvailable: Int = 0
+)
 
-data class MvaResult(val mvaCm2: Double, val severity: Severity)
+/** [severity] is MILD above 1.5 cm² (not severe) and SEVERE at or below; [verySevere] at ≤ 1.0 cm². */
+data class MvaResult(val mvaCm2: Double, val severity: Severity, val verySevere: Boolean)
 
 /**
  * Accepted calculator inputs. Wide enough for extreme pathology, narrow enough to reject the usual
@@ -101,6 +113,9 @@ object EchoInputRange {
     val MITRAL_E_A_CM_S = 10.0..300.0
     val E_PRIME_CM_S = 1.0..35.0
     val LAVI_ML_M2 = 5.0..250.0
+    val LARS_PERCENT = 1.0..80.0
+    val PV_S_D = 0.1..5.0
+    val IVRT_MS = 20.0..200.0
     val PHT_MS = 20.0..800.0
     val WEIGHT_KG = 0.4..250.0
     val HEIGHT_CM = 25.0..250.0
@@ -146,17 +161,16 @@ object EchoCalc {
     }
 
     /**
-     * ASE/EACVI 2016 (Nagueh).
+     * ASE 2025 (Nagueh, J Am Soc Echocardiogr 2025;38:537-569, Figure 3): adults in sinus rhythm,
+     * irrespective of LVEF.
      *
-     * Algorithm A ([normalLvef] = true, no myocardial disease) is applied first with up to four
-     * criteria: average E/e' > 14, e' septal < 7 or e' lateral < 10 cm/s, TR Vmax > 2.8 m/s,
-     * LAVI > 34 ml/m². Fewer than half positive → normal diastolic function (grade 0); exactly half →
-     * indeterminate; more than half → diastolic dysfunction, graded with Algorithm B.
-     *
-     * Algorithm B (reduced LVEF / myocardial disease, or dysfunction by Algorithm A): E/A ≤ 0.8 with
-     * E ≤ 50 cm/s → grade I; E/A ≥ 2 → grade III; otherwise count average E/e' > 14, TR Vmax > 2.8 m/s
-     * and LAVI > 34 ml/m² (optional inputs): ≥ 2 of 3 (or 2 of 2) positive → grade II, ≤ 1 of 3
-     * (0 of 2) → grade I, else indeterminate.
+     * Primary variables: reduced e' (septal ≤ 6, lateral ≤ 7 or average ≤ 6.5 cm/s), increased E/e'
+     * (septal ≥ 15, lateral ≥ 13 or average ≥ 14) and TR Vmax ≥ 2.8 m/s.
+     *  - none positive → normal; only e' reduced with E/A ≤ 0.8 → grade 1;
+     *  - all three positive → elevated LA pressure: grade 2 (E/A < 2) or 3 (E/A ≥ 2);
+     *  - anything else, or no TR Vmax → second step: LARS ≤ 18 %, pulmonary vein S/D ≤ 0.67,
+     *    LAVI > 34 ml/m² or IVRT ≤ 70 ms. Any positive → elevated LA pressure, graded by E/A;
+     *    all entered ones negative → LA pressure likely normal, no grade.
      */
     fun diastolic(
         eCmS: Double,
@@ -165,43 +179,47 @@ object EchoCalc {
         ePrimeLateral: Double,
         trVmax: Double? = null,
         lavi: Double? = null,
-        normalLvef: Boolean = false
+        larsPercent: Double? = null,
+        pvSOverD: Double? = null,
+        ivrtMs: Double? = null
     ): DiastolicResult {
         val ea = eCmS / aCmS
-        val eeAvg = eCmS / ((ePrimeSeptal + ePrimeLateral) / 2)
-        var aPositive: Int? = null
-        var aTotal: Int? = null
-        if (normalLvef) {
-            val a = listOfNotNull(eeAvg > 14, ePrimeSeptal < 7 || ePrimeLateral < 10, trVmax?.let { it > 2.8 }, lavi?.let { it > 34 })
-            val positive = a.count { it }
-            aPositive = positive
-            aTotal = a.size
+        val ePrimeAvg = (ePrimeSeptal + ePrimeLateral) / 2
+        val eeAvg = eCmS / ePrimeAvg
+        val reduced = ePrimeSeptal <= 6 || ePrimeLateral <= 7 || ePrimeAvg <= 6.5
+        val increased = eCmS / ePrimeSeptal >= 15 || eCmS / ePrimeLateral >= 13 || eeAvg >= 14
+        val trHigh = trVmax?.let { it >= 2.8 }
+        val primary = listOfNotNull(reduced, increased, trHigh)
+        val positive = primary.count { it }
+        fun result(outcome: DiastolicOutcome, secondPositive: Int = 0, secondAvailable: Int = 0) =
+            DiastolicResult(ea, eeAvg, outcome, reduced, increased, positive, primary.size, secondPositive, secondAvailable)
+        val elevated = if (ea >= 2) DiastolicOutcome.GRADE_3 else DiastolicOutcome.GRADE_2
+
+        if (trHigh != null) {
             when {
-                positive * 2 < a.size -> return DiastolicResult(ea, eeAvg, 0, positive, a.size, positive, a.size)
-                positive * 2 == a.size -> return DiastolicResult(ea, eeAvg, null, positive, a.size, positive, a.size)
+                positive == 0 -> return result(DiastolicOutcome.NORMAL)
+                positive == 3 -> return result(elevated)
+                positive == 1 && reduced && ea <= 0.8 -> return result(DiastolicOutcome.GRADE_1)
             }
         }
-        val criteria = listOfNotNull(eeAvg > 14, trVmax?.let { it > 2.8 }, lavi?.let { it > 34 })
-        val positive = criteria.count { it }
-        val grade = when {
-            ea >= 2 -> 3
-            ea <= 0.8 && eCmS <= 50 -> 1
-            criteria.size >= 3 -> if (positive >= 2) 2 else 1
-            criteria.size == 2 -> when (positive) { 2 -> 2; 0 -> 1; else -> null }
-            else -> null
+        val second = listOfNotNull(
+            larsPercent?.let { it <= 18 },
+            pvSOverD?.let { it <= 0.67 },
+            lavi?.let { it > 34 },
+            ivrtMs?.let { it <= 70 }
+        )
+        val outcome = when {
+            second.isEmpty() -> DiastolicOutcome.NEEDS_MORE_DATA
+            second.any { it } -> elevated
+            else -> DiastolicOutcome.NORMAL_LAP
         }
-        return DiastolicResult(ea, eeAvg, grade, positive, criteria.size, aPositive, aTotal)
+        return result(outcome, second.count { it }, second.size)
     }
 
-    /** MVA = 220 / PHT; mild > 1.5, moderate 1.0–1.5, severe < 1.0 cm² (ASE/EAE 2009). */
+    /** MVA = 220 / PHT; ACC/AHA 2020: severe ≤ 1.5 cm² (PHT ≥ 150 ms), very severe ≤ 1.0 cm² (PHT ≥ 220 ms). */
     fun mvaPht(phtMs: Double): MvaResult {
         val mva = 220.0 / phtMs
-        val severity = when {
-            mva > 1.5 -> Severity.MILD
-            mva >= 1.0 -> Severity.MODERATE
-            else -> Severity.SEVERE
-        }
-        return MvaResult(mva, severity)
+        return MvaResult(mva, if (mva <= 1.5) Severity.SEVERE else Severity.MILD, verySevere = mva <= 1.0)
     }
 }
 
@@ -389,42 +407,37 @@ private fun DiastoleCalculator(language: AppLanguage) {
     var lat by rememberSaveable { mutableStateOf("") }
     var tr by rememberSaveable { mutableStateOf("") }
     var lavi by rememberSaveable { mutableStateOf("") }
-    var normalLvef by rememberSaveable { mutableStateOf(true) }
-    CalcTitle(stringResource(R.string.calc_diastolic_function_ase_eacvi_2016), language,
+    var lars by rememberSaveable { mutableStateOf("") }
+    var pv by rememberSaveable { mutableStateOf("") }
+    var ivrt by rememberSaveable { mutableStateOf("") }
+
+    @Composable
+    fun Field(value: String, onValue: (String) -> Unit, label: String, unit: String?, range: ClosedFloatingPointRange<Double>,
+        modifier: Modifier, imeAction: ImeAction = ImeAction.Next) =
+        EchoNumberField(value, onValue, label, value.invalid(range), imeAction, modifier, unit, range)
+
+    CalcTitle(stringResource(R.string.calc_diastolic_function_title), language,
         "E/A · E/e' avg = E / ((e' sept + e' lat) / 2)")
+    // Above the inputs: outside these conditions the result must not be used at all.
+    Hint(stringResource(R.string.calc_diastolic_scope), language)
     EchoCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = normalLvef,
-                onClick = { normalLvef = true },
-                label = { Text(stringResource(R.string.calc_normal_lvef)) },
-                modifier = Modifier.weight(1f)
-            )
-            FilterChip(
-                selected = !normalLvef,
-                onClick = { normalLvef = false },
-                label = { Text(stringResource(R.string.calc_reduced_lvef_myocardial_disease), maxLines = 2) },
-                modifier = Modifier.weight(1f)
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Field(e, { e = it }, "E", "cm/s", EchoInputRange.MITRAL_E_A_CM_S, Modifier.weight(1f))
+            Field(a, { a = it }, "A", "cm/s", EchoInputRange.MITRAL_E_A_CM_S, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(e, { e = it }, "E", e.invalid(EchoInputRange.MITRAL_E_A_CM_S), modifier = Modifier.weight(1f), unit = "cm/s",
-                range = EchoInputRange.MITRAL_E_A_CM_S)
-            EchoNumberField(a, { a = it }, "A", a.invalid(EchoInputRange.MITRAL_E_A_CM_S), modifier = Modifier.weight(1f), unit = "cm/s",
-                range = EchoInputRange.MITRAL_E_A_CM_S)
+            Field(sept, { sept = it }, "e' septal", "cm/s", EchoInputRange.E_PRIME_CM_S, Modifier.weight(1f))
+            Field(lat, { lat = it }, "e' lateral", "cm/s", EchoInputRange.E_PRIME_CM_S, Modifier.weight(1f))
+        }
+        Field(tr, { tr = it }, "TR Vmax", "m/s", EchoInputRange.TR_VMAX_M_S, Modifier.fillMaxWidth())
+        Text(stringResource(R.string.calc_diastolic_second_step), style = MaterialTheme.typography.labelMedium, color = EchoMuted)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Field(lars, { lars = it }, "LARS", "%", EchoInputRange.LARS_PERCENT, Modifier.weight(1f))
+            Field(lavi, { lavi = it }, "LAVI", "ml/m²", EchoInputRange.LAVI_ML_M2, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(sept, { sept = it }, "e' septal", sept.invalid(EchoInputRange.E_PRIME_CM_S), modifier = Modifier.weight(1f), unit = "cm/s",
-                range = EchoInputRange.E_PRIME_CM_S)
-            EchoNumberField(lat, { lat = it }, "e' lateral", lat.invalid(EchoInputRange.E_PRIME_CM_S), modifier = Modifier.weight(1f), unit = "cm/s",
-                range = EchoInputRange.E_PRIME_CM_S)
-        }
-        Text(stringResource(R.string.calc_optional), style = MaterialTheme.typography.labelMedium, color = EchoMuted)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EchoNumberField(tr, { tr = it }, "TR Vmax", tr.invalid(EchoInputRange.TR_VMAX_M_S), modifier = Modifier.weight(1f), unit = "m/s",
-                range = EchoInputRange.TR_VMAX_M_S)
-            EchoNumberField(lavi, { lavi = it }, "LAVI", lavi.invalid(EchoInputRange.LAVI_ML_M2), ImeAction.Done, Modifier.weight(1f), unit = "ml/m²",
-                range = EchoInputRange.LAVI_ML_M2)
+            Field(pv, { pv = it }, "PV S/D", null, EchoInputRange.PV_S_D, Modifier.weight(1f))
+            Field(ivrt, { ivrt = it }, "IVRT", "ms", EchoInputRange.IVRT_MS, Modifier.weight(1f), ImeAction.Done)
         }
     }
     val ev = e.inRange(EchoInputRange.MITRAL_E_A_CM_S)
@@ -432,38 +445,47 @@ private fun DiastoleCalculator(language: AppLanguage) {
     val sv = sept.inRange(EchoInputRange.E_PRIME_CM_S)
     val lv = lat.inRange(EchoInputRange.E_PRIME_CM_S)
     // An implausible optional value blocks the result; ignoring it could change the grade unnoticed.
-    val optionalInvalid = tr.invalid(EchoInputRange.TR_VMAX_M_S) || lavi.invalid(EchoInputRange.LAVI_ML_M2)
+    val optionalInvalid = tr.invalid(EchoInputRange.TR_VMAX_M_S) || lavi.invalid(EchoInputRange.LAVI_ML_M2) ||
+        lars.invalid(EchoInputRange.LARS_PERCENT) || pv.invalid(EchoInputRange.PV_S_D) || ivrt.invalid(EchoInputRange.IVRT_MS)
     EchoCard {
         if (ev == null || av == null || sv == null || lv == null || optionalInvalid) {
             Hint(stringResource(R.string.calc_enter_mitral_e_and_a), language)
         } else {
-            val r = EchoCalc.diastolic(ev, av, sv, lv, tr.num(), lavi.num(), normalLvef)
+            val r = EchoCalc.diastolic(
+                ev, av, sv, lv,
+                trVmax = tr.inRange(EchoInputRange.TR_VMAX_M_S),
+                lavi = lavi.inRange(EchoInputRange.LAVI_ML_M2),
+                larsPercent = lars.inRange(EchoInputRange.LARS_PERCENT),
+                pvSOverD = pv.inRange(EchoInputRange.PV_S_D),
+                ivrtMs = ivrt.inRange(EchoInputRange.IVRT_MS)
+            )
             Row2("E/A", r.eOverA.f(2))
-            Row2("E/e' (avg)", r.eOverEPrimeAverage.f(1) + if (r.eOverEPrimeAverage > 14) "  (> 14)" else "")
-            Row2("e' septal / lateral", "${sv.f(0)} / ${lv.f(0)} cm/s" +
-                if (sv < 7 || lv < 10) "  ↓" else "")
-            if (r.normalEfCriteriaAvailable != null) {
-                Row2(stringResource(R.string.calc_normal_ef_criteria_positive),
-                    "${r.normalEfCriteriaPositive} / ${r.normalEfCriteriaAvailable}")
-            }
-            if (r.gradedByAlgorithmB && r.criteriaAvailable > 0) {
-                Row2(stringResource(R.string.calc_filling_pressure_criteria_positive), "${r.criteriaPositive} / ${r.criteriaAvailable}")
+            Row2("E/e' (avg)", r.eOverEPrimeAverage.f(1) + if (r.eOverEPrimeIncreased) "  ↑" else "")
+            Row2("e' septal / lateral", "${sv.f(1)} / ${lv.f(1)} cm/s" + if (r.ePrimeReduced) "  ↓" else "")
+            Row2(stringResource(R.string.calc_diastolic_primary_positive), "${r.primaryPositive} / ${r.primaryAvailable}")
+            if (r.secondStepAvailable > 0) {
+                Row2(stringResource(R.string.calc_diastolic_second_positive), "${r.secondStepPositive} / ${r.secondStepAvailable}")
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            val (sev, text) = when (r.grade) {
-                0 -> Severity.NORMAL to stringResource(R.string.calc_normal_diastolic_function)
-                1 -> Severity.MILD to stringResource(R.string.calc_grade_i_impaired_relaxation_normal)
-                2 -> Severity.MODERATE to stringResource(R.string.calc_grade_ii_pseudonormal_elevated_la)
-                3 -> Severity.SEVERE to stringResource(R.string.calc_grade_iii_restrictive_elevated_la)
-                else -> Severity.INDETERMINATE to stringResource(R.string.calc_indeterminate_add_tr_vmax_lavi)
+            val (sev, text) = when (r.outcome) {
+                DiastolicOutcome.NORMAL -> Severity.NORMAL to stringResource(R.string.calc_normal_diastolic_function)
+                DiastolicOutcome.GRADE_1 -> Severity.MILD to stringResource(R.string.calc_grade_i_impaired_relaxation_normal)
+                DiastolicOutcome.GRADE_2 -> Severity.MODERATE to stringResource(R.string.calc_grade_ii_pseudonormal_elevated_la)
+                DiastolicOutcome.GRADE_3 -> Severity.SEVERE to stringResource(R.string.calc_grade_iii_restrictive_elevated_la)
+                DiastolicOutcome.NORMAL_LAP -> Severity.MILD to stringResource(R.string.calc_diastolic_normal_lap)
+                DiastolicOutcome.NEEDS_MORE_DATA -> Severity.INDETERMINATE to stringResource(R.string.calc_diastolic_needs_more)
             }
-            val value = when (r.grade) {
-                null -> "?"
-                0 -> stringResource(R.string.calc_normal)
-                else -> "${stringResource(R.string.calc_grade)} ${r.grade}"
+            val grade = stringResource(R.string.calc_grade)
+            val value = when (r.outcome) {
+                DiastolicOutcome.NORMAL -> stringResource(R.string.calc_normal)
+                DiastolicOutcome.GRADE_1 -> "$grade 1"
+                DiastolicOutcome.GRADE_2 -> "$grade 2"
+                DiastolicOutcome.GRADE_3 -> "$grade 3"
+                DiastolicOutcome.NORMAL_LAP -> "LAP ↔"
+                DiastolicOutcome.NEEDS_MORE_DATA -> "?"
             }
             BigResult(stringResource(R.string.calc_filling_pattern), value, sev, text, language)
-            Hint(stringResource(R.string.calc_normal_lvef_algorithm_a_e), language)
+            Hint(stringResource(R.string.calc_diastolic_criteria), language)
         }
     }
 }
@@ -482,10 +504,10 @@ private fun MvaCalculator(language: AppLanguage) {
             Hint(stringResource(R.string.calc_measure_pht_on_the_cw), language)
         } else {
             val r = EchoCalc.mvaPht(p)
-            BigResult("MVA", "${r.mvaCm2.f(2)} cm²", r.severity, when (r.severity) {
-                Severity.MILD -> stringResource(R.string.calc_1_5_cm_no_significant)
-                Severity.MODERATE -> stringResource(R.string.calc_1_0_1_5_cm)
-                else -> stringResource(R.string.calc_1_0_cm_severe_stenosis)
+            BigResult("MVA", "${r.mvaCm2.f(2)} cm²", r.severity, when {
+                r.verySevere -> stringResource(R.string.calc_ms_very_severe)
+                r.severity == Severity.SEVERE -> stringResource(R.string.calc_ms_severe)
+                else -> stringResource(R.string.calc_ms_not_severe)
             }, language)
             Hint(stringResource(R.string.calc_not_valid_right_after_balloon), language)
         }

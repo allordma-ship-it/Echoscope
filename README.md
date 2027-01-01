@@ -13,8 +13,8 @@ Arabic (RTL). Package `com.sonopulse.echoguide`, minSdk 26, targetSdk 35.
 - **Pathology gallery** with real loops and stills of common findings.
 - **Clinical calculators**: LVEF by biplane Simpson with SV / CO / CI, LV mass / LVMI / RWT
   (Devereux, ASE/EACVI 2015 geometry), AVA (continuity equation), PISA EROA / regurgitant volume
-  for MR and TR (ASE 2017), sPAP / RVSP, diastolic function (ASE/EACVI 2016 algorithms A and B),
-  MVA by PHT, and pediatric Z-scores from the PHN Normal Echocardiogram Database (Lopez et al.,
+  for MR and TR (ASE 2017), sPAP / RVSP, diastolic function and LA pressure (ASE 2025),
+  MVA by PHT (ACC/AHA 2020 severity), and pediatric Z-scores from the PHN Normal Echocardiogram Database (Lopez et al.,
   Circ Cardiovasc Imaging 2017) incl. coronary arteries with the AHA 2017 Kawasaki classification.
 - **Learning modes**: "Test your measurement" (place the caliper on the frozen frame, then check
   length and end-point accuracy against the reference), a spot quiz (name the view or the

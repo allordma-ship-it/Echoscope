@@ -260,9 +260,9 @@ class SettingsAndThemeTest {
             }
         }
         compose.waitForIdle()
-        // LVEF toggle and resource strings in Arabic
-        compose.onNodeWithText("LVEF طبيعي").assertExists()
-        compose.onNodeWithText("الوظيفة الانبساطية (ASE/EACVI 2016)").assertExists()
+        // Second-step section and resource strings in Arabic
+        compose.onNodeWithText("إذا تعارضت القيم أعلاه أو غاب TR:").assertExists()
+        compose.onNodeWithText("الوظيفة الانبساطية (ASE 2025)").assertExists()
         System.setProperty("roborazzi.test.record", "true")
         compose.onRoot().captureRoboImage("build/cockpit-screens/calc_diastole_ar.png")
     }
